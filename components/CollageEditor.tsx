@@ -1,0 +1,568 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { LAYOUTS, SIZES, buildTiles, getLayoutChrome, getSize, mulberry32 } from "../lib/layouts";
+
+interface Photo {
+  id: string;
+  src: string;
+  img: HTMLImageElement;
+  name: string;
+}
+
+const FREE_LIMIT = 25;
+const MAX_PHOTOS = 100;
+
+const SAMPLE_GRADIENTS: [string, string][] = [
+  ["#ff2e88", "#ff7a18"],
+  ["#a855f7", "#6366f1"],
+  ["#06b6d4", "#22c55e"],
+  ["#f59e0b", "#ef4444"],
+  ["#ec4899", "#8b5cf6"],
+  ["#14b8a6", "#3b82f6"],
+  ["#f97316", "#eab308"],
+  ["#8b5cf6", "#ec4899"],
+  ["#22c55e", "#84cc16"],
+  ["#3b82f6", "#a855f7"],
+  ["#ef4444", "#f97316"],
+  ["#6366f1", "#06b6d4"],
+];
+
+const SAMPLE_LABELS = [
+  "Birthday", "Trip", "College", "Besties", "Couple", "Fest",
+  "Farewell", "Food", "Sunset", "Concert", "Month Dump", "New Year",
+];
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Could not load image"));
+    img.src = src;
+  });
+}
+
+function makeSamplePhoto(i: number): Photo {
+  const canvas = document.createElement("canvas");
+  canvas.width = 600;
+  canvas.height = 600;
+  const ctx = canvas.getContext("2d")!;
+  const [a, b] = SAMPLE_GRADIENTS[i % SAMPLE_GRADIENTS.length];
+  const g = ctx.createLinearGradient(0, 0, 600, 600);
+  g.addColorStop(0, a);
+  g.addColorStop(1, b);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 600, 600);
+  ctx.fillStyle = "rgba(255,255,255,0.9)";
+  ctx.font = "900 72px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(String(i + 1), 300, 290);
+  ctx.font = "700 40px Arial, sans-serif";
+  ctx.fillText(SAMPLE_LABELS[i % SAMPLE_LABELS.length], 300, 360);
+  const img = new Image();
+  img.src = canvas.toDataURL("image/png");
+  return { id: `sample-${i}-${Date.now()}`, src: img.src, img, name: SAMPLE_LABELS[i % SAMPLE_LABELS.length] };
+}
+
+function drawCover(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number
+) {
+  const iw = img.naturalWidth || img.width;
+  const ih = img.naturalHeight || img.height;
+  const scale = Math.max(w / iw, h / ih);
+  const dw = iw * scale;
+  const dh = ih * scale;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+
+/** Rounded-rect path (avoids relying on ctx.roundRect support). */
+function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rad, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rad);
+  ctx.arcTo(x + w, y + h, x, y + h, rad);
+  ctx.arcTo(x, y + h, x, y, rad);
+  ctx.arcTo(x, y, x + w, y, rad);
+  ctx.closePath();
+}
+
+export default function CollageEditor({
+  layoutId,
+  setLayoutId,
+  exampleRequest,
+}: {
+  layoutId: string;
+  setLayoutId: (id: string) => void;
+  /** From the Live Examples section: apply this layout, loading sample photos if the editor is empty. */
+  exampleRequest?: { layoutId: string; nonce: number } | null;
+}) {
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [sizeId, setSizeId] = useState<string>("post-1-1");
+  const [seed, setSeed] = useState(7);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [notice, setNotice] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const size = getSize(sizeId);
+  const tiles = useMemo(
+    () => buildTiles(layoutId, photos.length, size.ratio, seed),
+    [layoutId, photos.length, size.ratio, seed]
+  );
+  const chrome = useMemo(
+    () => getLayoutChrome(layoutId, photos.length),
+    [layoutId, photos.length]
+  );
+
+  // Live example request: apply the layout; load samples only if empty.
+  useEffect(() => {
+    if (!exampleRequest) return;
+    setLayoutId(exampleRequest.layoutId);
+    setPhotos((prev) => {
+      if (prev.length > 0) return prev;
+      return Array.from({ length: 12 }, (_, i) => makeSamplePhoto(i));
+    });
+    setNotice("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exampleRequest?.nonce]);
+
+  const addFiles = useCallback(async (files: FileList | File[]) => {
+    const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    if (list.length === 0) return;
+    setNotice("");
+    const room = MAX_PHOTOS - photos.length;
+    const take = list.slice(0, room);
+    if (take.length < list.length) {
+      setNotice(`DumpDay supports up to ${MAX_PHOTOS} photos per collage.`);
+    }
+    const loaded: Photo[] = [];
+    for (const file of take) {
+      const src = URL.createObjectURL(file);
+      try {
+        const img = await loadImage(src);
+        loaded.push({ id: `${Date.now()}-${Math.random()}`, src, img, name: file.name });
+      } catch {
+        URL.revokeObjectURL(src);
+      }
+    }
+    setPhotos((prev) => [...prev, ...loaded]);
+  }, [photos.length]);
+
+  function addSamples() {
+    setPhotos((prev) => [...prev, ...Array.from({ length: 12 }, (_, i) => makeSamplePhoto(i))].slice(0, MAX_PHOTOS));
+  }
+
+  function shuffle() {
+    setPhotos((prev) => {
+      const arr = [...prev];
+      const rand = mulberry32(Date.now());
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    });
+    setSeed(Math.floor(Math.random() * 100000));
+  }
+
+  function swap(i: number, j: number) {
+    if (i === j) return;
+    setPhotos((prev) => {
+      const arr = [...prev];
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      return arr;
+    });
+  }
+
+  function removePhoto(id: string) {
+    setPhotos((prev) => prev.filter((p) => p.id !== id));
+  }
+
+  async function exportCollage(format: "png" | "jpeg") {
+    if (photos.length === 0) {
+      setNotice("Add some photos first.");
+      return;
+    }
+    setExporting(true);
+    setNotice("");
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = size.w;
+      canvas.height = size.h;
+      const ctx = canvas.getContext("2d")!;
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Background + layout chrome.
+      if (chrome.kind === "sticker") {
+        const g = ctx.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, "#ff2e88");
+        g.addColorStop(0.5, "#a855f7");
+        g.addColorStop(1, "#ff7a18");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      if (chrome.kind === "magazine") {
+        // Masthead: rules + "DumpDay" wordmark.
+        ctx.fillStyle = "#111111";
+        ctx.fillRect(0, H * 0.008, W, Math.max(2, H * 0.004));
+        ctx.fillRect(0, H * 0.092, W, Math.max(2, H * 0.004));
+        ctx.font = `900 ${Math.round(H * 0.058)}px Georgia, "Times New Roman", serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("DumpDay", W / 2, H * 0.052);
+        // Headline band.
+        ctx.font = `800 ${Math.round(H * 0.034)}px Arial, sans-serif`;
+        ctx.fillText("100 photos. One collage.", W / 2, H * 0.605);
+        ctx.textBaseline = "alphabetic";
+      }
+
+      if (chrome.kind === "film") {
+        const bandH = H / chrome.rows;
+        const holes = Math.max(8, Math.round(30 * size.ratio));
+        const holeW = (W / holes) * 0.55;
+        const holeHpx = chrome.holeH * H * 0.62;
+        for (let r = 0; r < chrome.rows; r++) {
+          const bandY = r * bandH;
+          ctx.fillStyle = "#0a0a0a";
+          ctx.fillRect(0, bandY, W, bandH);
+          ctx.fillStyle = "#ffffff";
+          for (let i = 0; i < holes; i++) {
+            const hx = ((i + 0.5) / holes) * W - holeW / 2;
+            rr(ctx, hx, bandY + chrome.holeH * H * 0.19, holeW, holeHpx, holeHpx / 2);
+            ctx.fill();
+            rr(ctx, hx, bandY + bandH - chrome.holeH * H * 0.81, holeW, holeHpx, holeHpx / 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      const gap = 6;
+      tiles.forEach((t, i) => {
+        const photo = photos[i % photos.length];
+        const x = t.x * W;
+        const y = t.y * H;
+        const w = t.w * W;
+        const h = t.h * H;
+        ctx.save();
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate((t.rot * Math.PI) / 180);
+        if (layoutId === "polaroid") {
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = "rgba(0,0,0,0.25)";
+          ctx.shadowBlur = 18;
+          ctx.fillRect(-w / 2, -h / 2, w, h);
+          ctx.shadowBlur = 0;
+          drawCover(ctx, photo.img, -w / 2 + w * 0.05, -h / 2 + h * 0.05, w * 0.9, h * 0.72);
+        } else if (chrome.kind === "sticker") {
+          // Thick white sticker border + star badge on every third tile.
+          const bw = Math.max(5, W * 0.007);
+          ctx.fillStyle = "#ffffff";
+          ctx.shadowColor = "rgba(0,0,0,0.35)";
+          ctx.shadowBlur = 16;
+          rr(ctx, -w / 2 - bw, -h / 2 - bw, w + bw * 2, h + bw * 2, bw * 1.6);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          drawCover(ctx, photo.img, -w / 2, -h / 2, w, h);
+          if (i % 3 === 0) {
+            ctx.font = `${Math.round(w * 0.2)}px Arial, sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.lineWidth = Math.max(2, w * 0.02);
+            ctx.strokeStyle = "rgba(0,0,0,0.45)";
+            ctx.strokeText("★", w / 2 - w * 0.1, -h / 2 + w * 0.14);
+            ctx.fillStyle = "#facc15";
+            ctx.fillText("★", w / 2 - w * 0.1, -h / 2 + w * 0.14);
+            ctx.textBaseline = "alphabetic";
+          }
+        } else {
+          drawCover(ctx, photo.img, -w / 2 + gap / 2, -h / 2 + gap / 2, w - gap, h - gap);
+        }
+        ctx.restore();
+      });
+      // Free-export watermark (spec: free exports carry a small brand mark).
+      ctx.save();
+      ctx.font = `700 ${Math.round(W * 0.022)}px Arial, sans-serif`;
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.shadowColor = "rgba(0,0,0,0.5)";
+      ctx.shadowBlur = 8;
+      ctx.textAlign = "right";
+      ctx.fillText("DumpDay", W - 24, H - 24);
+      ctx.restore();
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, format === "png" ? "image/png" : "image/jpeg", 0.92)
+      );
+      if (!blob) throw new Error("Export failed");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `dumpday-collage-${size.id}.${format === "png" ? "png" : "jpg"}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setNotice(
+        photos.length > FREE_LIMIT
+          ? `Exported with a small DumpDay watermark. Pro (Rs 99/month) removes it and unlocks all ${MAX_PHOTOS} photos.`
+          : "Exported. Free exports carry a small DumpDay watermark — Pro removes it."
+      );
+    } catch {
+      setNotice("Export failed in this browser. Try fewer photos or another format.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  const overFree = photos.length > FREE_LIMIT;
+  const isSticker = chrome.kind === "sticker";
+  const isFilm = chrome.kind === "film";
+  const isMagazine = chrome.kind === "magazine";
+  const filmRows = chrome.kind === "film" ? chrome.rows : 0;
+  const filmHoleH = chrome.kind === "film" ? chrome.holeH : 0;
+  const filmHoles = isFilm ? Math.max(8, Math.round(28 * size.ratio)) : 0;
+
+  return (
+    <div className="rounded-3xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
+      {/* Upload */}
+      <div
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault();
+          void addFiles(e.dataTransfer.files);
+        }}
+        className="rounded-2xl border-2 border-dashed border-fuchsia-400/70 bg-fuchsia-50/60 p-6 text-center dark:bg-fuchsia-950/30"
+      >
+        <p className="text-lg font-black">Drop your photos here</p>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          4 to {MAX_PHOTOS} photos. Free up to {FREE_LIMIT}, Pro up to {MAX_PHOTOS}. They never leave your device.
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <button onClick={() => fileRef.current?.click()} className="dumpday-gradient h-11 rounded-full px-6 text-sm font-bold text-white">
+            Choose photos
+          </button>
+          <button onClick={addSamples} className="h-11 rounded-full border border-zinc-300 px-6 text-sm font-bold dark:border-zinc-700">
+            Try 12 sample photos
+          </button>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files) void addFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        {photos.length > 0 && (
+          <p className="mt-3 text-sm font-semibold">
+            {photos.length} photo{photos.length === 1 ? "" : "s"} added
+            {overFree && <span className="text-fuchsia-600"> — Pro unlocks all {MAX_PHOTOS} (free covers {FREE_LIMIT})</span>}
+          </p>
+        )}
+      </div>
+
+      {photos.length > 0 && (
+        <>
+          {/* Controls */}
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <label className="text-sm font-bold" htmlFor="size-select">Size</label>
+            <select
+              id="size-select"
+              value={sizeId}
+              onChange={(e) => setSizeId(e.target.value)}
+              className="h-10 rounded-full border border-zinc-300 bg-transparent px-3 text-sm font-semibold dark:border-zinc-700"
+            >
+              {SIZES.map((s) => (
+                <option key={s.id} value={s.id}>{s.name}</option>
+              ))}
+            </select>
+            <button onClick={shuffle} className="h-10 rounded-full bg-zinc-900 px-5 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
+              🔀 Shuffle
+            </button>
+            <button onClick={() => setPhotos([])} className="h-10 rounded-full border border-zinc-300 px-5 text-sm font-bold dark:border-zinc-700">
+              Clear all
+            </button>
+            <span className="ml-auto text-xs text-zinc-500">Drag a photo onto another to swap them.</span>
+          </div>
+
+          {/* Layout picker */}
+          <div className="mt-4 flex flex-wrap gap-2">
+            {LAYOUTS.map((l) => (
+              <button
+                key={l.id}
+                onClick={() => setLayoutId(l.id)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-bold ${
+                  layoutId === l.id
+                    ? "dumpday-gradient border-transparent text-white"
+                    : "border-zinc-300 dark:border-zinc-700"
+                }`}
+              >
+                {l.name}
+                {l.pro ? " • Pro" : ""}
+              </button>
+            ))}
+          </div>
+
+          {/* Canvas preview */}
+          <div className="mt-5 flex justify-center">
+            <div
+              className="relative w-full overflow-hidden rounded-2xl shadow-inner"
+              style={{
+                aspectRatio: size.ratio,
+                maxWidth: size.ratio >= 1 ? 640 : 420,
+                background: isSticker
+                  ? "linear-gradient(135deg,#ff2e88,#a855f7 50%,#ff7a18)"
+                  : isFilm
+                    ? "#0a0a0a"
+                    : "#ffffff",
+              }}
+            >
+              {/* Magazine masthead + headline */}
+              {isMagazine && (
+                <>
+                  <div
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-center border-y-2 border-zinc-900 bg-white"
+                    style={{ height: "10%" }}
+                  >
+                    <span className="font-serif text-2xl font-black tracking-tight text-zinc-900 sm:text-4xl">
+                      DumpDay
+                    </span>
+                  </div>
+                  <div
+                    className="pointer-events-none absolute inset-x-0 z-10 flex items-center justify-center bg-white px-2 text-center"
+                    style={{ top: "56%", height: "9%" }}
+                  >
+                    <span className="text-sm font-extrabold text-zinc-900 sm:text-xl">
+                      100 photos. One collage.
+                    </span>
+                  </div>
+                </>
+              )}
+              {/* Film strip bands + sprocket holes */}
+              {isFilm &&
+                Array.from({ length: filmRows }, (_, r) => {
+                  const bandH = 100 / filmRows;
+                  const holeH = filmHoleH * 100;
+                  return (
+                    <div key={r} className="absolute inset-x-0 bg-black" style={{ top: `${r * bandH}%`, height: `${bandH}%` }}>
+                      {Array.from({ length: filmHoles }, (_, i) => (
+                        <span
+                          key={`t${i}`}
+                          className="absolute rounded-full bg-white"
+                          style={{
+                            left: `${((i + 0.5) / filmHoles) * 100}%`,
+                            top: `${(holeH * 0.19) / bandH * 100}%`,
+                            width: `${(0.55 / filmHoles) * 100}%`,
+                            height: `${(holeH * 0.62) / bandH * 100}%`,
+                            transform: "translateX(-50%)",
+                          }}
+                        />
+                      ))}
+                      {Array.from({ length: filmHoles }, (_, i) => (
+                        <span
+                          key={`b${i}`}
+                          className="absolute rounded-full bg-white"
+                          style={{
+                            left: `${((i + 0.5) / filmHoles) * 100}%`,
+                            top: `${100 - (holeH * 0.81) / bandH * 100}%`,
+                            width: `${(0.55 / filmHoles) * 100}%`,
+                            height: `${(holeH * 0.62) / bandH * 100}%`,
+                            transform: "translate(-50%, -100%)",
+                          }}
+                        />
+                      ))}
+                    </div>
+                  );
+                })}
+              {tiles.map((t, i) => {
+                const photo = photos[i % photos.length];
+                const isPolaroid = layoutId === "polaroid";
+                return (
+                  <div
+                    key={`${photo.id}-${i}`}
+                    draggable
+                    onDragStart={() => setDragIndex(i)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={() => {
+                      if (dragIndex !== null) swap(dragIndex, i);
+                      setDragIndex(null);
+                    }}
+                    title="Drag onto another photo to swap"
+                    className={`group absolute cursor-grab overflow-hidden ${
+                      isPolaroid ? "bg-white p-[4%] pb-[14%] shadow-lg" : ""
+                    } ${isSticker ? "rounded-lg border-[5px] border-white shadow-[0_6px_16px_rgba(0,0,0,0.35)]" : ""}`}
+                    style={{
+                      left: `${t.x * 100}%`,
+                      top: `${t.y * 100}%`,
+                      width: `${t.w * 100}%`,
+                      height: `${t.h * 100}%`,
+                      transform: `rotate(${t.rot}deg)`,
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photo.src} alt={photo.name} className="h-full w-full object-cover" draggable={false} />
+                    {isSticker && i % 3 === 0 && (
+                      <span className="absolute left-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-yellow-300 text-xs text-zinc-900 shadow">
+                        ★
+                      </span>
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removePhoto(photo.id);
+                      }}
+                      aria-label={`Remove ${photo.name}`}
+                      className="absolute right-1 top-1 hidden h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs text-white group-hover:flex"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Export */}
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button
+              onClick={() => void exportCollage("png")}
+              disabled={exporting}
+              className="dumpday-gradient h-12 rounded-full px-7 text-sm font-bold text-white disabled:opacity-50"
+            >
+              {exporting ? "Exporting…" : "Download PNG (HD)"}
+            </button>
+            <button
+              onClick={() => void exportCollage("jpeg")}
+              disabled={exporting}
+              className="h-12 rounded-full border border-zinc-300 px-7 text-sm font-bold dark:border-zinc-700"
+            >
+              Download JPG
+            </button>
+            <button
+              onClick={() => setNotice("Sharing to Instagram / WhatsApp opens after export in the full app. For now, download and share the file.")}
+              className="h-12 rounded-full border border-zinc-300 px-7 text-sm font-bold dark:border-zinc-700"
+            >
+              Share
+            </button>
+          </div>
+          {notice && <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">{notice}</p>}
+          {overFree && (
+            <p className="mt-3 rounded-2xl bg-fuchsia-50 p-3 text-sm font-semibold text-fuchsia-800 dark:bg-fuchsia-950/50 dark:text-fuchsia-200">
+              You have {photos.length} photos — free covers {FREE_LIMIT}. Pro (Rs 99/month or Rs 499/year, UPI) unlocks all {MAX_PHOTOS} and removes the watermark.
+            </p>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,94 @@
+import type { Metadata } from "next";
+import Reveal from "../../components/Reveal";
+
+// Descriptions are verbatim from the published site
+// (https://shreyansjit238.wixsite.com/dumpday/portfolio).
+const PROJECTS = [
+  {
+    n: "01",
+    title: "Couple's Keepsake Collages",
+    img: "/wix/portfolio/couples-keepsake-collages.jpg",
+    desc: "A gallery of romantic and heartfelt photo collages designed for couples. This showcases the 'Heart Shape' and 'Polaroid Pile' templates, allowing users to create cherished visual memories of their relationship with ease.",
+  },
+  {
+    n: "02",
+    title: "Travel Memory Mosaic",
+    img: "/wix/portfolio/travel-memory-mosaic.jpg",
+    desc: "A collection of travel photo collages demonstrating the app's ability to consolidate numerous trip photos. Each collage captures the essence of a journey, showcasing diverse layouts like 'Photo Dump Wall' and 'Magazine Cover' for immersive storytelling.",
+  },
+  {
+    n: "03",
+    title: "Birthday Collage Showcase",
+    img: "/wix/portfolio/birthday-collage-showcase.jpg",
+    desc: "A curated display of birthday-themed photo collages created with DumpDay. This project highlights how users can quickly transform multiple birthday memories into a single, celebratory image. Features include vibrant layouts and personalized arrangements.",
+  },
+  {
+    n: "04",
+    title: "Template Gallery Exploration",
+    img: "/wix/portfolio/template-gallery-exploration.jpg",
+    desc: "An in-depth look at the diverse range of 12 collage templates available on DumpDay. This project highlights the 'Clean Grid,' 'Film Strip,' and '50-Photo Mosaic' options, demonstrating their unique aesthetic appeal and functionality for different uses.",
+  },
+  {
+    n: "05",
+    title: "College Life Montage",
+    img: "/wix/portfolio/college-life-montage.jpg",
+    desc: "Showcasing user-generated collages that encapsulate the dynamic experiences of college life. This project emphasizes the tool's versatility in handling large quantities of photos for memorable group or event highlights.",
+  },
+  {
+    n: "06",
+    title: "Monthly Photo Dump Designs",
+    img: "/wix/portfolio/monthly-photo-dump-designs.jpg",
+    desc: "Demonstrates the popular 'photo dump' trend using DumpDay's tools. This project features various layouts like 'Scrapbook Chaos' and 'Y2K Sticker Bomb' for creating visually engaging summaries of monthly highlights.",
+  },
+];
+
+export const metadata: Metadata = {
+  title: "Portfolio | DumpDay",
+  description:
+    "Collages made with DumpDay — couples, travel, birthdays, college life and monthly photo dumps.",
+};
+
+export default function PortfolioPage() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-14">
+      <Reveal>
+        <p className="text-sm font-black tracking-widest text-fuchsia-600">PORTFOLIO</p>
+        <h1 className="mt-1 text-4xl font-black tracking-tight sm:text-5xl">Made with DumpDay</h1>
+        <p className="mt-3 max-w-2xl text-zinc-600 dark:text-zinc-400">
+          Real collages for birthdays, trips, college days, couples and monthly recaps — each one
+          built from a whole photo dump, not a handful of shots.
+        </p>
+      </Reveal>
+      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {PROJECTS.map((p, i) => (
+          <Reveal key={p.n} delay={(i % 3) * 90}>
+            <article className="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="parallax overflow-hidden" style={{ ["--par" as string]: "-0.03" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={p.img}
+                  alt={p.title}
+                  className="drift-img aspect-square w-full object-cover"
+                  loading="lazy"
+                />
+              </div>
+              <div className="p-5">
+                <p className="text-xs font-black tracking-widest text-fuchsia-600">{p.n}</p>
+                <h2 className="mt-1 text-lg font-bold">{p.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{p.desc}</p>
+              </div>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+      <Reveal className="mt-10 text-center">
+        <a
+          href="/#editor"
+          className="dumpday-gradient inline-block rounded-full px-8 py-3.5 text-sm font-bold text-white"
+        >
+          Make yours →
+        </a>
+      </Reveal>
+    </div>
+  );
+}

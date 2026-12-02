@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #fffaf5;
+  --foreground: #1c1020;
+}
+
+.dark {
+  --background: #14091a;
+  --foreground: #fdf6ff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+/* ---- Scroll reveals (fail-safe) ----
+   The hidden starting state ONLY applies once JS adds `reveal-on` to <html>,
+   so content is fully visible before hydration, without JS, or if the
+   observer never fires. */
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+html.reveal-on .reveal {
+  opacity: 0;
+  transform: translateY(26px) scale(0.985) rotate(0.4deg);
+}
+
+html.reveal-on .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.7s ease var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+/* ---- Continuous drift for images inside their frames ---- */
+@keyframes drift {
+  from {
+    transform: translateY(-6px) scale(1.06);
+  }
+  to {
+    transform: translateY(6px) scale(1.06);
+  }
+}
+
+.drift-img {
+  animation: drift 9s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* ---- Scroll-linked parallax ----
+   .parallax shifts with the scroll position (--sy, set by ScrollFX).
+   --par controls strength/direction, e.g. -0.08 lags behind the scroll. */
+.parallax {
+  transform: translateY(calc(var(--sy, 0) * var(--par, -0.04) * 1px));
+  will-change: transform;
+}
+
+/* ---- Reduced motion: everything static and fully visible ---- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  html.reveal-on .reveal,
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .drift-img {
+    animation: none !important;
+    transform: none !important;
+  }
+  .parallax {
+    transform: none !important;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* DumpDay brand gradient */
+.dumpday-gradient {
+  background: linear-gradient(120deg, #ff2e88 0%, #a855f7 48%, #ff7a18 100%);
+}
+
+.dumpday-gradient-text {
+  background: linear-gradient(120deg, #ff2e88, #a855f7, #ff7a18);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hero: darkened gradient so white text stays readable (Wix contrast fix) */
+.hero-gradient {
+  background:
+    linear-gradient(180deg, rgba(20, 4, 28, 0.55) 0%, rgba(20, 4, 28, 0.25) 45%, rgba(20, 4, 28, 0.55) 100%),
+    linear-gradient(120deg, #ff2e88 0%, #a855f7 48%, #ff7a18 100%);
+}

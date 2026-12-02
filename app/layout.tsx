@@ -1,0 +1,56 @@
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import Header from "../components/Header";
+import ScrollFX from "../components/ScrollFX";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "DumpDay — 100 photos. One collage.",
+  description:
+    "DumpDay is a browser-based collage maker for Gen Z. Upload 10, 25, 50 or 100 photos and get a beautiful, share-ready collage in seconds. Your photos never leave your device.",
+  metadataBase: new URL("https://dumpday.app"),
+  openGraph: {
+    title: "DumpDay — 100 photos. One collage.",
+    description:
+      "Upload your dump. Pick a vibe. Get a collage you actually want to share — in under 30 seconds, straight from the browser.",
+    type: "website",
+  },
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <ScrollFX />
+        <Header />
+        <main className="flex-1">{children}</main>
+        <footer className="border-t border-zinc-200 dark:border-zinc-800">
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-black">DumpDay</p>
+              <p className="text-sm text-zinc-500">© 2026 DumpDay. Your photos never leave your device.</p>
+            </div>
+            <nav className="flex flex-wrap gap-4 text-sm font-semibold">
+              <a href="/about" className="hover:text-fuchsia-600">About</a>
+              <a href="/contact" className="hover:text-fuchsia-600">Contact</a>
+              <a href="/pricing" className="hover:text-fuchsia-600">Pricing</a>
+              <a href="/terms" className="hover:text-fuchsia-600">Terms</a>
+              <a href="/privacy" className="hover:text-fuchsia-600">Privacy</a>
+              <a href="/refunds" className="hover:text-fuchsia-600">Refunds</a>
+            </nav>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}
