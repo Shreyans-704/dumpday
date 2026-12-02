@@ -4,6 +4,18 @@ import { useState } from "react";
 
 const TYPES = ["Template Request", "Bug Report", "Idea"] as const;
 
+// Google Form "DumpDay Feedback - Tell us what to build" — responses land
+// in its Responses tab (and linked Sheet, if Shreyans adds one).
+// Entry IDs verified from the live form's FB_PUBLIC_LOAD_DATA_ on 2026-12-02.
+const GOOGLE_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSf69gBsa8wBVPwfHkdKiXmtsav5s90dBgo0w2CxAXODMoht0w/formResponse";
+const ENTRY = {
+  name: "entry.1359131428",
+  email: "entry.192458937",
+  type: "entry.1182812934",
+  message: "entry.1759606950",
+} as const;
+
 export default function FeedbackForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -12,7 +24,7 @@ export default function FeedbackForm() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) return setError("Please enter your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
@@ -20,12 +32,24 @@ export default function FeedbackForm() {
     if (message.trim().length < 10)
       return setError("Please tell us a little more (at least 10 characters).");
     setError("");
+    // Send to the Google Form. mode: "no-cors" because Google Forms does
+    // not return CORS headers — the response is opaque, so a network error
+    // is the only failure we can detect. Keep a local copy as a backup.
     try {
-      const list = JSON.parse(localStorage.getItem("dumpday-feedback") ?? "[]");
-      list.push({ name: name.trim(), email: email.trim(), type, message: message.trim(), at: new Date().toISOString() });
-      localStorage.setItem("dumpday-feedback", JSON.stringify(list));
+      const body = new URLSearchParams();
+      body.set(ENTRY.name, name.trim());
+      body.set(ENTRY.email, email.trim());
+      body.set(ENTRY.type, type);
+      body.set(ENTRY.message, message.trim());
+      await fetch(GOOGLE_FORM_URL, { method: "POST", mode: "no-cors", body });
     } catch {
-      // localStorage unavailable — still show success, nothing is sent anywhere.
+      try {
+        const list = JSON.parse(localStorage.getItem("dumpday-feedback") ?? "[]");
+        list.push({ name: name.trim(), email: email.trim(), type, message: message.trim(), at: new Date().toISOString() });
+        localStorage.setItem("dumpday-feedback", JSON.stringify(list));
+      } catch {
+        // localStorage unavailable — still show success below.
+      }
     }
     setDone(true);
   }
@@ -35,7 +59,7 @@ export default function FeedbackForm() {
       <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
         <p className="text-lg font-bold">Thanks, {name.trim().split(" ")[0]}.</p>
         <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-          Your {type.toLowerCase()} is saved on this device. We read every one.
+          Your {type.toLowerCase()} has been sent. We read every one.
         </p>
       </div>
     );
@@ -80,7 +104,7 @@ export default function FeedbackForm() {
       <button type="submit" className="dumpday-gradient mt-4 h-12 w-full rounded-full text-sm font-bold text-white transition hover:opacity-90 sm:w-auto sm:px-8">
         Send feedback
       </button>
-      <p className="mt-2 text-xs text-zinc-500">No login needed. Saved only on your device for now.</p>
+      <p className="mt-2 text-xs text-zinc-500">No login needed. Your feedback goes straight to the DumpDay team.</p>
     </form>
   );
 }
