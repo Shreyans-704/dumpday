@@ -1,91 +1,76 @@
 # DumpDay — 100 photos. One collage.
 
-<p align="center">
-  <img src="public/wix/hero-collage.jpg" alt="DumpDay hero collage" width="640">
-</p>
+A Gen Z photo collage website. Upload 10 / 25 / 50 / 100 photos in the browser and get a
+beautiful, share-ready collage in seconds. No signup, no app install, no backend —
+collages are made client-side on Canvas, so photos never leave the device.
 
-<p align="center">
-  <strong>Your photos. One viral collage.</strong><br>
-  Upload your dump. Pick a vibe. Share it in seconds.
-</p>
+Live domain (not connected yet): **dumpday.app**
 
-<p align="center">
-  <a href="https://dumpday.app"><strong>👉 Try DumpDay — dumpday.app</strong></a>
-</p>
+## Stack
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Next.js-16-black?logo=next.js" alt="Next.js 16">
-  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript" alt="TypeScript">
-  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss" alt="Tailwind CSS">
-</p>
+- Next.js 16 (App Router) + React 19 + TypeScript
+- Tailwind CSS v4
+- Canvas-based collage engine (`lib/layouts.ts` + `components/CollageEditor.tsx`)
+- No database, no backend, no payments yet
 
-Google Photos gives you a grid. DumpDay gives you a moment.
-
-A birthday dump, a trip, a college fest, a month-end photo dump — that's 30 to 100 photos, not 4. DumpDay turns all of them into one collage that's actually worth posting. No boring grids, no app install, no signup wall.
-
-**Your photos never leave your device.** Everything is made in your browser, on Canvas. No uploads, no account, no waiting on a server.
-
-## How it works
-
-| Step | What you do |
-| --- | --- |
-| 1. Drop photos | Drag and drop or tap to select 4–100 photos. Live count, no account needed. |
-| 2. Pick a vibe | 12 layouts auto-fill instantly. Hit Shuffle for endless variations. |
-| 3. Make it yours | Drag to swap, tap to replace, add stickers, text, background colour, borders. |
-| 4. Export & share | Download in HD or share straight to Instagram / WhatsApp. |
-
-## The 12 layouts
-
-| Classics | Gen Z favourites | Big-number stars |
-| --- | --- | --- |
-| Clean Grid | Scrapbook Chaos | 50-Photo Mosaic |
-| Big + Small | Polaroid Pile | 100-Photo Wall |
-| Magazine Cover | Photo Dump Wall | Heart Shape |
-| Film Strip | Y2K Sticker Bomb | Year Recap Grid |
-
-Magazine Cover renders like a real newspaper cover — DumpDay masthead, hero photo, headline. Film Strip is real black strips with sprocket holes. Y2K Sticker Bomb has thick sticker borders, tilts and star badges. Every layout works in the preview and in the export.
-
-## Sizes for everywhere you post
-
-Post 1:1 · Post 4:5 · Story / Reel cover 9:16 · Wallpaper 9:19.5 · Poster / Print A4
-
-## Pricing
-
-|  | Free | Single Unlock | Pro |
-| --- | --- | --- | --- |
-| Price | ₹0 forever | ₹29–49 per collage | ₹99/month or ₹499/year |
-| Photos | Up to 25 | That collage, fully unlocked | Up to 100, unlimited |
-| Export | Good quality, small watermark | HD, no watermark | Full HD / print quality, no watermark |
-| Templates | 6 starter templates | The premium template you used | All templates, sticker packs, seasonal drops first |
-
-Never paywall the first collage. The free version is the real thing.
-
-## Built with
-
-- **Next.js 16 (App Router) + React 19 + TypeScript** — fast pages, great SEO
-- **Tailwind CSS v4**
-- **Canvas collage engine** (`lib/layouts.ts` + `components/CollageEditor.tsx`) — drag, resize, rotate, stickers, text, PNG/JPG export
-- **No backend, no database** — collages are made entirely in the browser
-
-## Run it locally
+## Run locally
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm run build   # production build
-npm run start   # serve the production build
+npm run dev      # http://localhost:3000
+npm run build    # production build (verified passing)
+npm run start    # serve the production build
 ```
 
-## What's next
+## What's in the MVP
 
-- Deploy to Vercel → live on **dumpday.app**
-- Payments via Razorpay (UPI first) — Single Unlock + Pro
-- Accounts & saved projects (Supabase) — Phase 2
-- Seasonal template drops — Diwali, Valentine's, New Year, exam season
+- Landing page: hero ("100 photos. One collage.") with the real collage photo, How it works
+  (3 steps), Layout Library (all 12 layouts with their real tile photos — clicking one
+  loads it into the editor), Live examples (Birthday, Trip, College, Couple, Month Dump —
+  tapping one opens the editor with that occasion's layout), About, Pricing, Portfolio
+  (6 projects with real covers and descriptions), community gallery placeholder, feedback
+  form (single step). No waitlist anywhere — the site is launching, not collecting one.
+- Working collage editor: drag-and-drop / file upload for 4–100 photos, 12 layouts, 5 sizes
+  (Post 1:1, Post 4:5, Story 9:16, Wallpaper 9:19.5, Poster A4), Shuffle, drag-to-swap,
+  remove photo, sample photos, PNG/JPG HD export with a small DumpDay watermark on free exports.
+  Magazine Cover renders as a newspaper cover (DumpDay masthead, hero photo, headline);
+  Film Strip renders as real black strips with white sprocket holes; Y2K Sticker Bomb adds
+  thick white sticker borders, tilts and star badges on the gradient — in the preview and
+  in the export.
+- Dark mode toggle (header), mobile-first, hero contrast fixed vs the Wix prototype.
+- Scroll animations: sections reveal on scroll with staggered slide/zoom/tilt; the hero
+  collage drifts and lags behind the scroll; photos shift inside their frames with a
+  subtle continuous drift. Respects prefers-reduced-motion and never hides content.
+- Feedback form (Template Request / Bug Report / Idea, validated, stored in browser
+  localStorage for now).
+- Placeholder pages for Razorpay readiness: /about, /contact, /pricing, /terms, /privacy,
+  /refunds. Pricing mentions UPI; no checkout is built yet.
 
----
+## Next steps
 
-👉 **Try it: [dumpDay.app](https://dumpday.app)**
+### 1. Push to GitHub (from your computer)
 
-Made for your camera roll. 📸
+```bash
+cd dumpday
+git init
+git add .
+git commit -m "DumpDay MVP: landing + working collage editor"
+git branch -M main
+git remote add origin https://github.com/Shreyans-704/dumpday.git
+git push -u origin main
+```
+
+Create the empty `dumpday` repo on github.com/Shreyans-704 first. `node_modules/` and
+`.next/` are git-ignored — do not commit them.
+
+### 2. Deploy to Vercel
+
+- Go to vercel.com → Add New → Project → Import the `dumpday` GitHub repo.
+- Framework preset: Next.js. No build settings to change (`npm run build`).
+- Deploy, test the preview URL, then in Vercel → Domains add `dumpday.app` and follow the
+  DNS instructions in Name.com. Do this only when the preview is approved.
+
+### 3. Download as a zip (no GitHub / Vercel)
+
+Zip the project folder **without** `node_modules/` and `.next/` (about 508 MB with them,
+under 1 MB without), then unzip on your computer and run `npm install && npm run dev`.

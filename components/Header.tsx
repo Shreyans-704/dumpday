@@ -24,7 +24,7 @@ export default function Header() {
     <header className="sticky top-0 z-40 border-b border-zinc-200/70 bg-[var(--background)]/90 backdrop-blur dark:border-zinc-800">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <a href="/" className="flex items-center gap-2">
-          <span className="dumpday-gradient flex h-9 w-9 items-center justify-center rounded-xl text-lg font-black text-white">D</span>
+          <img src="/logo.png" alt="DumpDay logo" className="h-9 w-9 rounded-xl object-cover" />
           <span className="text-xl font-black tracking-tight">DumpDay</span>
         </a>
         <nav className="hidden items-center gap-6 text-sm font-semibold md:flex">

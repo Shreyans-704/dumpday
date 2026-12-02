@@ -19,11 +19,36 @@ export const metadata: Metadata = {
   description:
     "DumpDay is a browser-based collage maker for Gen Z. Upload 10, 25, 50 or 100 photos and get a beautiful, share-ready collage in seconds. Your photos never leave your device.",
   metadataBase: new URL("https://dumpday.app"),
+  icons: {
+    icon: [
+      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     title: "DumpDay — 100 photos. One collage.",
     description:
       "Upload your dump. Pick a vibe. Get a collage you actually want to share — in under 30 seconds, straight from the browser.",
     type: "website",
+    url: "https://dumpday.app",
+    siteName: "DumpDay",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "DumpDay — 100 photos. One collage.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "DumpDay — 100 photos. One collage.",
+    description:
+      "Upload your dump. Pick a vibe. Get a collage you actually want to share — in under 30 seconds, straight from the browser.",
+    images: ["/og-image.png"],
   },
 };
 
