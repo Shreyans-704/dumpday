@@ -67,10 +67,28 @@ html.reveal-on .reveal.is-visible {
 
 /* ---- Scroll-linked parallax ----
    .parallax shifts with the scroll position (--sy, set by ScrollFX).
-   --par controls strength/direction, e.g. -0.08 lags behind the scroll. */
+   --par controls strength/direction, e.g. -0.08 lags behind the scroll.
+   BUG FIX (2026-12-02, mobile screenshots): --sy is the absolute page
+   scroll position, so deep down the page --sy * --par was -60 to -120px.
+   The About / Feedback images sit in containers with no overflow-hidden,
+   so they slid up over the card above them on mobile — the feedback photo
+   covered the "Idea" pill, and the About photo covered the "Month Dump"
+   card. Clamp the shift to +/-24px (less than the 56px section gap) and
+   turn parallax off entirely below 768px, where the shift is most visible
+   and the stacked layout has nothing to hide it behind. */
 .parallax {
-  transform: translateY(calc(var(--sy, 0) * var(--par, -0.04) * 1px));
+  transform: translateY(clamp(-24px, calc(var(--sy, 0) * var(--par, -0.04) * 1px), 24px));
   will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .parallax {
+    transform: none !important;
+  }
+  .drift-img {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 /* ---- Reduced motion: everything static and fully visible ---- */

@@ -14,6 +14,15 @@ const EXAMPLES = [
   { name: "Month Dump", layout: "mosaic-50", img: "/wix/examples/month-dump.jpg", blurb: "The whole month, no filter needed." },
 ];
 
+const COMMUNITY = [
+  { name: "Birthday dump", layout: "scrapbook", img: "/wix/examples/birthday.jpg", tag: "Scrapbook Chaos" },
+  { name: "Trip dump", layout: "film-strip", img: "/wix/examples/trip.jpg", tag: "Film Strip" },
+  { name: "College days", layout: "dump-wall", img: "/wix/examples/college.jpg", tag: "Photo Dump Wall" },
+  { name: "Couple dump", layout: "heart", img: "/wix/examples/couple.jpg", tag: "Heart Shape" },
+  { name: "Month dump", layout: "mosaic-50", img: "/wix/examples/month-dump.jpg", tag: "50-Photo Mosaic" },
+  { name: "Travel mosaic", layout: "mosaic-50", img: "/wix/portfolio/travel-memory-mosaic.jpg", tag: "50-Photo Mosaic" },
+];
+
 const STEPS = [
   { n: "1", title: "Upload photos", text: "Drop up to 25 shots free, up to 100 on Pro. They stay on your device." },
   { n: "2", title: "Pick a layout", text: "Choose from 12 pro templates made for Gen Z." },
@@ -272,17 +281,25 @@ export default function Home() {
         <Reveal>
           <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Made by the community</h2>
           <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-            Collages made by DumpDay users will show up here. No stock photos — only real dumps, shared with permission.
+            Real dumps made with DumpDay — birthdays, trips, college days and month recaps. Tap one and make yours in the same style.
           </p>
         </Reveal>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Reveal key={i} delay={(i % 3) * 70}>
-              <div className="flex h-44 flex-col items-center justify-center rounded-3xl border-2 border-dashed border-zinc-300 p-4 text-center dark:border-zinc-700">
-                <span className="text-2xl">🖼️</span>
-                <p className="mt-2 text-sm font-bold">Your collage here</p>
-                <p className="text-xs text-zinc-500">Submit yours after you make one</p>
-              </div>
+          {COMMUNITY.map((c, i) => (
+            <Reveal key={c.name} delay={(i % 3) * 70} className="h-full">
+              <button
+                onClick={() => applyExample(c.layout)}
+                className="group block h-full w-full overflow-hidden rounded-3xl border border-zinc-200 bg-white text-left transition hover:-translate-y-0.5 hover:shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+              >
+                <span className="block overflow-hidden">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={c.img} alt={`${c.name} collage made with DumpDay`} loading="lazy" className="aspect-[4/3] w-full object-cover transition group-hover:scale-105" />
+                </span>
+                <span className="block p-4 pt-3">
+                  <span className="block font-bold">{c.name}</span>
+                  <span className="mt-1 block text-sm text-zinc-500">{c.tag} layout · Tap to make yours →</span>
+                </span>
+              </button>
             </Reveal>
           ))}
         </div>
