@@ -10,7 +10,11 @@ interface Photo {
   name: string;
 }
 
-const FREE_LIMIT = 20;
+const FREE_LIMIT = 25;
+// Option 2 (Shreyans, 3 Dec 2026): free tier copy says 25 photos, but the
+// big export watermark starts after 20 photos (i.e. at 21). Keep these two
+// thresholds separate — do not merge them back into one constant.
+const WATERMARK_LIMIT = 20;
 const MAX_PHOTOS = 100;
 
 const SAMPLE_GRADIENTS: [string, string][] = [
@@ -321,10 +325,11 @@ export default function CollageEditor({
       ctx.textAlign = "right";
       ctx.fillText("DumpDay", W - 24, H - 24);
       ctx.restore();
-      // Over 20 photos = Pro territory: a big centre watermark across the
+      // Over 20 photos = watermark territory: a big centre watermark across the
       // collage, so the free export is clearly not the clean paid version.
+      // (Free tier copy still says 25 — Option 2, Shreyans 3 Dec 2026.)
       // Pro (paid via Razorpay QR) removes it.
-      if (photos.length > FREE_LIMIT) {
+      if (photos.length > WATERMARK_LIMIT) {
         ctx.save();
         ctx.translate(W / 2, H / 2);
         ctx.rotate((-24 * Math.PI) / 180);
@@ -362,8 +367,8 @@ export default function CollageEditor({
     a.click();
     URL.revokeObjectURL(url);
     setNotice(
-      photos.length > FREE_LIMIT
-        ? `Exported with a small DumpDay watermark. Pro (Rs 99/month) removes it and unlocks all ${MAX_PHOTOS} photos.`
+      photos.length > WATERMARK_LIMIT
+        ? `Exported with a big DumpDay watermark. Pro (Rs 99/month) removes it and unlocks all ${MAX_PHOTOS} photos.`
         : "Exported. Free exports carry a small DumpDay watermark — Pro removes it."
     );
   }
@@ -396,6 +401,7 @@ export default function CollageEditor({
   }
 
   const overFree = photos.length > FREE_LIMIT;
+  const overWatermark = photos.length > WATERMARK_LIMIT;
   const isSticker = chrome.kind === "sticker";
   const isFilm = chrome.kind === "film";
   const isMagazine = chrome.kind === "magazine";
@@ -453,7 +459,7 @@ export default function CollageEditor({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-bold">
               Your photos ({photos.length})
-              {overFree && <span className="text-fuchsia-600"> — over {FREE_LIMIT}, export gets a big DumpDay watermark</span>}
+              {overWatermark && <span className="text-fuchsia-600"> — over {WATERMARK_LIMIT}, export gets a big DumpDay watermark</span>}
             </p>
             <button onClick={() => setPhotos([])} className="text-xs font-bold text-zinc-500 underline">
               Clear all
@@ -699,9 +705,9 @@ export default function CollageEditor({
             </button>
           </div>
           {notice && <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">{notice}</p>}
-          {overFree && (
+          {overWatermark && (
             <p className="mt-3 rounded-2xl bg-fuchsia-50 p-3 text-sm font-semibold text-fuchsia-800 dark:bg-fuchsia-950/50 dark:text-fuchsia-200">
-              You have {photos.length} photos — free covers {FREE_LIMIT}. Pro (Rs 99/month or Rs 499/year, UPI) unlocks all {MAX_PHOTOS} and removes the watermark.
+              You have {photos.length} photos — free covers {FREE_LIMIT}, and exports over {WATERMARK_LIMIT} get a big watermark. Pro (Rs 99/month or Rs 499/year, UPI) unlocks all {MAX_PHOTOS} and removes the watermark.
             </p>
           )}
         </>

@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions | DumpDay",
+  description:
+    "DumpDay terms and conditions: you keep full rights to your photos, collages are created on your device, and we do not upload, store, or claim ownership of your photos.",
+  alternates: { canonical: "https://dumpday.app/terms" },
+};
+
 export default function Terms() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">

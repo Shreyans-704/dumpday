@@ -1,3 +1,21 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About DumpDay — Free Gen Z Photo Dump Collage Maker, No Signup",
+  description:
+    "DumpDay is a free, browser-based photo dump collage maker for Gen Z. Turn 10 to 100 photos — birthdays, trips, college days, month dumps — into one share-ready collage in under 30 seconds. No signup, no app, your photos never leave your device.",
+  keywords: ["photo dump collage", "Gen Z collage maker", "free collage maker", "100 photo collage"],
+  alternates: { canonical: "https://dumpday.app/about" },
+  openGraph: {
+    title: "About DumpDay — Free Gen Z Photo Dump Collage Maker",
+    description:
+      "Turn your photo dump into one share-ready collage in under 30 seconds. No signup, no app.",
+    url: "https://dumpday.app/about",
+    siteName: "DumpDay",
+    type: "website",
+  },
+};
+
 export default function About() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">

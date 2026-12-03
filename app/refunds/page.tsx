@@ -1,3 +1,12 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Refunds Policy | DumpDay",
+  description:
+    "DumpDay refunds policy: Single Unlock purchases (Rs 29–49) and Pro subscriptions (Rs 99/month or Rs 499/year) — contact hello@dumpday.app within 7 days if an unlock does not work.",
+  alternates: { canonical: "https://dumpday.app/refunds" },
+};
+
 export default function Refunds() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">

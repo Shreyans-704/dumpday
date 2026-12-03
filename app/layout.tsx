@@ -15,9 +15,34 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DumpDay — 100 photos. One collage.",
+  title: "DumpDay — Free Photo Dump Collage Maker | 100 Photos, One Collage, No Signup",
   description:
-    "DumpDay is a browser-based collage maker for Gen Z. Upload 10, 25, 50 or 100 photos and get a beautiful, share-ready collage in seconds. Your photos never leave your device.",
+    "DumpDay is a free photo dump collage maker for Gen Z. Upload 10, 25, 50 or 100 photos and get a beautiful, share-ready collage in seconds — month dump, birthday collage, trip or college dump. No signup, no app. Your photos never leave your device.",
+  keywords: [
+    "photo dump",
+    "photo dump collage",
+    "100 photo collage",
+    "free collage maker",
+    "collage maker no signup",
+    "Gen Z collage maker",
+    "month dump collage",
+    "birthday collage maker",
+    "Instagram photo dump",
+    "photo collage maker",
+  ],
+  alternates: {
+    canonical: "https://dumpday.app",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   metadataBase: new URL("https://dumpday.app"),
   icons: {
     icon: [
@@ -30,7 +55,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "DumpDay — 100 photos. One collage.",
     description:
-      "Upload your dump. Pick a vibe. Get a collage you actually want to share — in under 30 seconds, straight from the browser.",
+      "Upload your dump. Pick a vibe. Get a collage you actually want to share — in under 30 seconds, straight from the browser. Free up to 25 photos, no signup.",
     type: "website",
     url: "https://dumpday.app",
     siteName: "DumpDay",
@@ -39,7 +64,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "DumpDay — 100 photos. One collage.",
+        alt: "DumpDay — 100 photos. One collage. Free photo dump collage maker.",
       },
     ],
   },
@@ -47,7 +72,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "DumpDay — 100 photos. One collage.",
     description:
-      "Upload your dump. Pick a vibe. Get a collage you actually want to share — in under 30 seconds, straight from the browser.",
+      "Upload your dump. Pick a vibe. Get a collage you actually want to share — in under 30 seconds, straight from the browser. Free up to 25 photos, no signup.",
     images: ["/og-image.png"],
   },
 };

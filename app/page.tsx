@@ -24,7 +24,7 @@ const COMMUNITY = [
 ];
 
 const STEPS = [
-  { n: "1", title: "Upload photos", text: "Drop up to 20 shots free, up to 100 on Pro. They stay on your device." },
+  { n: "1", title: "Upload photos", text: "Drop up to 25 shots free, up to 100 on Pro. They stay on your device." },
   { n: "2", title: "Pick a layout", text: "Choose from 12 pro templates made for Gen Z." },
   { n: "3", title: "Export and post", text: "High-quality export ready for your feed instantly." },
 ];
@@ -47,8 +47,34 @@ export default function Home() {
     document.getElementById("editor")?.scrollIntoView({ behavior: "smooth" });
   }
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "DumpDay",
+    url: "https://dumpday.app",
+    applicationCategory: "MultimediaApplication",
+    operatingSystem: "Web browser",
+    description:
+      "Free photo dump collage maker for Gen Z. Upload 10, 25, 50 or 100 photos and get a share-ready collage in seconds. No signup, no app. Your photos never leave your device.",
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+      description: "Free up to 25 photos. Pro Rs 99/month or Rs 499/year for up to 100 photos.",
+    },
+    featureList: [
+      "100-photo collage",
+      "12 collage layouts",
+      "Month dump collage",
+      "Birthday collage maker",
+      "PNG export",
+      "No signup",
+    ],
+  };
+
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {/* HERO — darkened gradient fixes the Wix white-on-pink contrast problem */}
       <section className="hero-gradient overflow-hidden text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-16 pt-16 sm:pt-24 lg:grid-cols-[1.05fr_0.95fr]">
@@ -81,7 +107,7 @@ export default function Home() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/wix/hero-collage.jpg"
-              alt="A DumpDay photo dump collage"
+              alt="100-photo dump collage made with DumpDay — free photo dump collage maker"
               className="drift-img aspect-square w-full object-cover"
             />
           </div>
@@ -91,7 +117,7 @@ export default function Home() {
       {/* EDITOR */}
       <section id="editor" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14">
         <Reveal>
-          <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Make your collage</h2>
+          <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Make your photo dump collage</h2>
           <p className="mt-2 text-zinc-600 dark:text-zinc-400">
             This is the real thing, not a mockup. Upload photos, shuffle, drag to swap, export HD.
           </p>
@@ -123,7 +149,7 @@ export default function Home() {
       {/* LAYOUT LIBRARY */}
       <section id="layouts" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-14">
         <Reveal>
-          <h2 className="text-3xl font-black tracking-tight sm:text-4xl">The Layout Library</h2>
+          <h2 className="text-3xl font-black tracking-tight sm:text-4xl">The Layout Library — 12 photo dump collage layouts</h2>
           <p className="mt-2 text-zinc-600 dark:text-zinc-400">Tap a layout — it loads straight into the editor above.</p>
         </Reveal>
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -139,7 +165,7 @@ export default function Home() {
               >
                 <span className="block overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={l.img} alt={l.name} loading="lazy" className="drift-img h-28 w-full object-cover" />
+                  <img src={l.img} alt={`${l.name} photo dump collage layout`} loading="lazy" className="drift-img h-28 w-full object-cover" />
                 </span>
                 <span className="block p-4 pt-3">
                   <span className="block font-bold">{l.name}</span>
@@ -157,7 +183,7 @@ export default function Home() {
       {/* LIVE EXAMPLES */}
       <section id="examples" className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-14">
         <Reveal>
-          <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Live examples</h2>
+          <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Live examples — birthday, trip and month dump collages</h2>
           <p className="mt-2 text-zinc-600 dark:text-zinc-400">A theme for every dump. Tap one — it opens in the editor.</p>
         </Reveal>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -168,7 +194,7 @@ export default function Home() {
                 <div className="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
                   <div className="parallax overflow-hidden" style={{ ["--par" as string]: "-0.03" }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={e.img} alt={`${e.name} collage example`} loading="lazy" className="drift-img aspect-[4/3] w-full object-cover" />
+                    <img src={e.img} alt={`${e.name} photo dump collage example made with DumpDay`} loading="lazy" className="drift-img aspect-[4/3] w-full object-cover" />
                   </div>
                   <div className="p-4">
                     <h3 className="font-bold">{e.name}</h3>
@@ -193,7 +219,7 @@ export default function Home() {
           <div className="grid items-center gap-6 rounded-3xl bg-zinc-100 p-8 dark:bg-zinc-900 md:grid-cols-[0.9fr_1.1fr]">
             <div className="parallax overflow-hidden rounded-2xl" style={{ ["--par" as string]: "-0.03" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/wix/about-image.webp" alt="DumpDay collage" loading="lazy" className="drift-img aspect-[4/3] w-full object-cover" />
+              <img src="/wix/about-image.webp" alt="Photo dump collage made with DumpDay" loading="lazy" className="drift-img aspect-[4/3] w-full object-cover" />
             </div>
             <div>
               <h2 className="text-3xl font-black tracking-tight">Made for your camera roll</h2>
@@ -221,7 +247,7 @@ export default function Home() {
               <h3 className="font-bold">Free forever</h3>
               <p className="mt-2 text-4xl font-black">Rs 0</p>
               <ul className="mt-4 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-                <li>✓ Up to 20 photos</li>
+                <li>✓ Up to 25 photos</li>
                 <li>✓ Core layouts</li>
                 <li>✓ Good quality export</li>
                 <li>✓ Small watermark</li>

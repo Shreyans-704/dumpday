@@ -43,9 +43,19 @@ const PROJECTS = [
 ];
 
 export const metadata: Metadata = {
-  title: "Portfolio | DumpDay",
+  title: "Portfolio — Photo Dump Collages Made with DumpDay | Birthday, Travel, Month Dump",
   description:
-    "Collages made with DumpDay — couples, travel, birthdays, college life and monthly photo dumps.",
+    "Photo dump collages made with DumpDay — couples, travel, birthdays, college life and monthly photo dumps. See 12 layouts in action, then make yours free up to 25 photos, no signup.",
+  keywords: ["photo dump collage", "birthday collage maker", "month dump collage", "travel collage", "collage examples"],
+  alternates: { canonical: "https://dumpday.app/portfolio" },
+  openGraph: {
+    title: "Portfolio — Photo Dump Collages Made with DumpDay",
+    description:
+      "Couples, travel, birthdays, college life and monthly photo dumps — collages made with DumpDay.",
+    url: "https://dumpday.app/portfolio",
+    siteName: "DumpDay",
+    type: "website",
+  },
 };
 
 export default function PortfolioPage() {
@@ -67,7 +77,7 @@ export default function PortfolioPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={p.img}
-                  alt={p.title}
+                  alt={`${p.title} — photo dump collage made with DumpDay`}
                   className="drift-img aspect-square w-full object-cover"
                   loading="lazy"
                 />

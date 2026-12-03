@@ -1,3 +1,13 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | DumpDay — Your Photos Never Leave Your Device",
+  description:
+    "DumpDay privacy policy: your photos never leave your device. Collages are made client-side in your browser. We do not upload, store, or sell your photos.",
+  keywords: ["DumpDay privacy", "photos never leave your device"],
+  alternates: { canonical: "https://dumpday.app/privacy" },
+};
+
 export default function Privacy() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
