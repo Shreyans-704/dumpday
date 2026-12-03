@@ -3,7 +3,7 @@ export default function PricingPage() {
     <div className="mx-auto max-w-3xl px-4 py-14">
       <h1 className="text-4xl font-black tracking-tight">Pricing</h1>
       <p className="mt-4 leading-relaxed text-zinc-700 dark:text-zinc-300">
-        Free forever: Rs 0 — up to 25 photos, core layouts, good quality export, small watermark,
+        Free forever: Rs 0 — up to 20 photos, core layouts, good quality export, small watermark,
         6 starter templates.
       </p>
       <p className="mt-4 leading-relaxed text-zinc-700 dark:text-zinc-300">

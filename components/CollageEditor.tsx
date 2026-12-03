@@ -10,7 +10,7 @@ interface Photo {
   name: string;
 }
 
-const FREE_LIMIT = 25;
+const FREE_LIMIT = 20;
 const MAX_PHOTOS = 100;
 
 const SAMPLE_GRADIENTS: [string, string][] = [
@@ -184,10 +184,11 @@ export default function CollageEditor({
     setPhotos((prev) => prev.filter((p) => p.id !== id));
   }
 
-  async function exportCollage(format: "png" | "jpeg") {
+  /** Renders the current collage to a file blob (used by both Download and Share). */
+  async function renderCollageBlob(format: "png" | "jpeg"): Promise<Blob | null> {
     if (photos.length === 0) {
       setNotice("Add some photos first.");
-      return;
+      return null;
     }
     setExporting(true);
     setNotice("");
@@ -299,26 +300,78 @@ export default function CollageEditor({
       ctx.textAlign = "right";
       ctx.fillText("DumpDay", W - 24, H - 24);
       ctx.restore();
+      // Over 20 photos = Pro territory: a big centre watermark across the
+      // collage, so the free export is clearly not the clean paid version.
+      // Pro (paid via Razorpay QR) removes it.
+      if (photos.length > FREE_LIMIT) {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate((-24 * Math.PI) / 180);
+        ctx.font = `900 ${Math.round(W * 0.085)}px Arial, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.shadowColor = "rgba(0,0,0,0.45)";
+        ctx.shadowBlur = 10;
+        ctx.fillText("DumpDay", 0, 0);
+        ctx.font = `700 ${Math.round(W * 0.028)}px Arial, sans-serif`;
+        ctx.fillText("dumpday.app  •  Pro removes this", 0, Math.round(W * 0.07));
+        ctx.restore();
+      }
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, format === "png" ? "image/png" : "image/jpeg", 0.92)
       );
       if (!blob) throw new Error("Export failed");
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `dumpday-collage-${size.id}.${format === "png" ? "png" : "jpg"}`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setNotice(
-        photos.length > FREE_LIMIT
-          ? `Exported with a small DumpDay watermark. Pro (Rs 99/month) removes it and unlocks all ${MAX_PHOTOS} photos.`
-          : "Exported. Free exports carry a small DumpDay watermark — Pro removes it."
-      );
+      return blob;
     } catch {
       setNotice("Export failed in this browser. Try fewer photos or another format.");
+      return null;
     } finally {
       setExporting(false);
     }
+  }
+
+  async function exportCollage(format: "png" | "jpeg") {
+    const blob = await renderCollageBlob(format);
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dumpday-collage-${size.id}.${format === "png" ? "png" : "jpg"}`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setNotice(
+      photos.length > FREE_LIMIT
+        ? `Exported with a small DumpDay watermark. Pro (Rs 99/month) removes it and unlocks all ${MAX_PHOTOS} photos.`
+        : "Exported. Free exports carry a small DumpDay watermark — Pro removes it."
+    );
+  }
+
+  /** Direct share to Instagram / Facebook / WhatsApp via the phone's share sheet. */
+  async function shareCollage() {
+    const blob = await renderCollageBlob("png");
+    if (!blob) return;
+    const file = new File([blob], `dumpday-collage-${size.id}.png`, { type: "image/png" });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "My DumpDay collage",
+          text: "Made with DumpDay — 100 photos. One collage. dumpday.app",
+        });
+        setNotice("Shared. Pick Instagram, Facebook or WhatsApp from the share sheet.");
+        return;
+      } catch {
+        // User closed the share sheet — fall through to download.
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dumpday-collage-${size.id}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setNotice("Your phone or browser can't share files directly, so the collage was downloaded — share that file to Instagram or Facebook from your gallery.");
   }
 
   const overFree = photos.length > FREE_LIMIT;
@@ -371,6 +424,41 @@ export default function CollageEditor({
         )}
       </div>
 
+      {/* Selected photos — always visible, phone / iPad / laptop.
+          On phones the collage tiles are tiny and the hover-only ✕ never
+          shows, so this strip is how the user sees what got selected. */}
+      {photos.length > 0 && (
+        <div className="mt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-bold">
+              Your photos ({photos.length})
+              {overFree && <span className="text-fuchsia-600"> — over {FREE_LIMIT}, export gets a big DumpDay watermark</span>}
+            </p>
+            <button onClick={() => setPhotos([])} className="text-xs font-bold text-zinc-500 underline">
+              Clear all
+            </button>
+          </div>
+          <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
+            {photos.map((p, i) => (
+              <div key={p.id} className="relative aspect-square overflow-hidden rounded-lg ring-1 ring-zinc-200 dark:ring-zinc-700">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.src} alt={p.name} className="h-full w-full object-cover" />
+                <span className="absolute left-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-[10px] font-bold text-white">
+                  {i + 1}
+                </span>
+                <button
+                  onClick={() => removePhoto(p.id)}
+                  aria-label={`Remove photo ${i + 1}`}
+                  className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs text-white"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {photos.length > 0 && (
         <>
           {/* Controls */}
@@ -380,7 +468,7 @@ export default function CollageEditor({
               id="size-select"
               value={sizeId}
               onChange={(e) => setSizeId(e.target.value)}
-              className="h-10 rounded-full border border-zinc-300 bg-transparent px-3 text-sm font-semibold dark:border-zinc-700"
+              className="h-10 w-full rounded-full border border-zinc-300 bg-transparent px-3 text-sm font-semibold dark:border-zinc-700 sm:w-auto"
             >
               {SIZES.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
@@ -394,6 +482,9 @@ export default function CollageEditor({
             </button>
             <span className="ml-auto text-xs text-zinc-500">Drag a photo onto another to swap them.</span>
           </div>
+          <p className="mt-2 text-xs text-zinc-500">
+            Pick a size for where you will post it: Story / Reel 9:16 for Instagram Reels and Stories, Post 4:5 or 1:1 for the Instagram and Facebook feed, Landscape 16:9 for Facebook and YouTube.
+          </p>
 
           {/* Layout picker */}
           <div className="mt-4 flex flex-wrap gap-2">
@@ -484,6 +575,13 @@ export default function CollageEditor({
                     </div>
                   );
                 })}
+              {overFree && (
+                <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+                  <span className=" -rotate-12 text-3xl font-black text-white/60 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)] sm:text-5xl">
+                    DumpDay
+                  </span>
+                </div>
+              )}
               {tiles.map((t, i) => {
                 const photo = photos[i % photos.length];
                 const isPolaroid = layoutId === "polaroid";
@@ -522,7 +620,7 @@ export default function CollageEditor({
                         removePhoto(photo.id);
                       }}
                       aria-label={`Remove ${photo.name}`}
-                      className="absolute right-1 top-1 hidden h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs text-white group-hover:flex"
+                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-xs text-white"
                     >
                       ✕
                     </button>
@@ -549,10 +647,11 @@ export default function CollageEditor({
               Download JPG
             </button>
             <button
-              onClick={() => setNotice("Sharing to Instagram / WhatsApp opens after export in the full app. For now, download and share the file.")}
-              className="h-12 rounded-full border border-zinc-300 px-7 text-sm font-bold dark:border-zinc-700"
+              onClick={() => void shareCollage()}
+              disabled={exporting}
+              className="h-12 rounded-full border border-zinc-300 px-7 text-sm font-bold dark:border-zinc-700 disabled:opacity-50"
             >
-              Share
+              Share to Instagram / Facebook
             </button>
           </div>
           {notice && <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">{notice}</p>}

@@ -87,7 +87,8 @@ export function getLayoutChrome(layoutId: string, count: number): LayoutChrome {
 export const SIZES = [
   { id: "post-1-1", name: "Post 1:1", ratio: 1, w: 1080, h: 1080 },
   { id: "post-4-5", name: "Post 4:5", ratio: 4 / 5, w: 1080, h: 1350 },
-  { id: "story-9-16", name: "Story 9:16", ratio: 9 / 16, w: 1080, h: 1920 },
+  { id: "story-9-16", name: "Story / Reel 9:16", ratio: 9 / 16, w: 1080, h: 1920 },
+  { id: "landscape-16-9", name: "Landscape 16:9", ratio: 16 / 9, w: 1920, h: 1080 },
   { id: "wallpaper", name: "Wallpaper 9:19.5", ratio: 9 / 19.5, w: 1080, h: 2340 },
   { id: "poster", name: "Poster A4", ratio: 1 / 1.414, w: 1240, h: 1754 },
 ] as const;
@@ -133,11 +134,19 @@ function gridTiles(n: number, cols: number, aspect: number): Tile[] {
 }
 
 function heartInside(nx: number, ny: number): boolean {
-  // Heart curve in normalised coords centred at (0.5, 0.42).
-  const x = (nx - 0.5) * 2.4;
-  const y = (0.45 - ny) * 2.2;
-  const v = Math.pow(x * x + y * y - 1, 3) - x * x * Math.pow(y, 3);
-  return v <= 0.12;
+  // Heart as two round lobes on top + a tapering point below.
+  // The old implicit heart curve filled almost the whole top of the
+  // canvas, so the first photos all landed in a tiny strip at the top
+  // and the rest of the collage was blank white.
+  for (const cx of [0.3, 0.7]) {
+    if ((nx - cx) ** 2 + (ny - 0.27) ** 2 <= 0.23 ** 2) return true;
+  }
+  if (ny >= 0.27 && ny <= 0.45 && nx >= 0.12 && nx <= 0.88) return true;
+  if (ny >= 0.35 && ny <= 0.95) {
+    const half = 0.38 * ((0.95 - ny) / (0.95 - 0.35));
+    if (Math.abs(nx - 0.5) <= half) return true;
+  }
+  return false;
 }
 
 export function buildTiles(
@@ -277,7 +286,13 @@ export function buildTiles(
       return gridTiles(n, cols, aspect);
     }
     case "heart": {
-      const grid = 12;
+      // Grid sized to the photo count so tiles are big enough to fill
+      // the heart (the heart covers ~47% of the square). Then spread
+      // the photos evenly across ALL heart cells — the old code took
+      // the first N cells in scan order, which are all in the top rows,
+      // so 12 photos squeezed into a tiny strip at the top and the
+      // rest of the canvas stayed blank white.
+      const grid = Math.min(16, Math.max(5, Math.ceil(Math.sqrt(n / 0.47))));
       const cells: { cx: number; cy: number }[] = [];
       for (let r = 0; r < grid; r++) {
         for (let c = 0; c < grid; c++) {
@@ -288,7 +303,7 @@ export function buildTiles(
       }
       if (cells.length === 0) return gridTiles(n, 4, aspect);
       return Array.from({ length: n }, (_, i) => {
-        const cell = cells[i % cells.length];
+        const cell = cells[Math.floor((i * cells.length) / n) % cells.length];
         return {
           x: cell.cx / grid,
           y: cell.cy / grid,

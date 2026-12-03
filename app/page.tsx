@@ -24,7 +24,7 @@ const COMMUNITY = [
 ];
 
 const STEPS = [
-  { n: "1", title: "Upload photos", text: "Drop up to 25 shots free, up to 100 on Pro. They stay on your device." },
+  { n: "1", title: "Upload photos", text: "Drop up to 20 shots free, up to 100 on Pro. They stay on your device." },
   { n: "2", title: "Pick a layout", text: "Choose from 12 pro templates made for Gen Z." },
   { n: "3", title: "Export and post", text: "High-quality export ready for your feed instantly." },
 ];
@@ -221,7 +221,7 @@ export default function Home() {
               <h3 className="font-bold">Free forever</h3>
               <p className="mt-2 text-4xl font-black">Rs 0</p>
               <ul className="mt-4 space-y-2 text-sm text-zinc-600 dark:text-zinc-400">
-                <li>✓ Up to 25 photos</li>
+                <li>✓ Up to 20 photos</li>
                 <li>✓ Core layouts</li>
                 <li>✓ Good quality export</li>
                 <li>✓ Small watermark</li>
