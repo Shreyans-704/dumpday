@@ -59,7 +59,8 @@ export type LayoutChrome =
       photosY: number;
     }
   | { kind: "film"; rows: number; holeH: number }
-  | { kind: "sticker" };
+  | { kind: "sticker" }
+  | { kind: "heart" };
 
 export function getLayoutChrome(layoutId: string, count: number): LayoutChrome {
   switch (layoutId) {
@@ -79,6 +80,8 @@ export function getLayoutChrome(layoutId: string, count: number): LayoutChrome {
     }
     case "sticker-bomb":
       return { kind: "sticker" };
+    case "heart":
+      return { kind: "heart" };
     default:
       return { kind: "none" };
   }
@@ -160,7 +163,7 @@ export function buildTiles(
 
   switch (layoutId) {
     case "clean-grid": {
-      const cols = Math.max(2, Math.round(Math.sqrt(n / aspect)));
+      const cols = Math.max(2, Math.round(Math.sqrt(n * aspect)));
       return gridTiles(n, cols, aspect);
     }
     case "big-small": {
@@ -225,7 +228,7 @@ export function buildTiles(
       return tiles;
     }
     case "scrapbook": {
-      const cols = Math.max(2, Math.round(Math.sqrt(n / aspect)));
+      const cols = Math.max(2, Math.round(Math.sqrt(n * aspect)));
       return gridTiles(n, cols, aspect).map((t) => ({
         ...t,
         x: t.x + (rand() - 0.5) * 0.04,
@@ -236,7 +239,7 @@ export function buildTiles(
       }));
     }
     case "polaroid": {
-      const cols = Math.max(2, Math.round(Math.sqrt(n / aspect)));
+      const cols = Math.max(2, Math.round(Math.sqrt(n * aspect)));
       return gridTiles(n, cols, aspect).map((t, i) => ({
         ...t,
         x: t.x + (rand() - 0.5) * 0.03,
@@ -282,39 +285,47 @@ export function buildTiles(
     }
     case "mosaic-50":
     case "wall-100": {
-      const cols = layoutId === "wall-100" ? 10 : Math.max(4, Math.round(Math.sqrt(n / aspect)));
+      // Aspect-aware: cols = sqrt(n * aspect) keeps tiles roughly square
+      // in pixels on any size. Fixed 10 cols made tall sizes (Poster A4,
+      // Story 9:16) into thin vertical slivers with blank space.
+      const cols = Math.max(4, Math.round(Math.sqrt(n * aspect)));
       return gridTiles(n, cols, aspect);
     }
     case "heart": {
       // Grid sized to the photo count so tiles are big enough to fill
-      // the heart (the heart covers ~47% of the square). Then spread
-      // the photos evenly across ALL heart cells — the old code took
-      // the first N cells in scan order, which are all in the top rows,
-      // so 12 photos squeezed into a tiny strip at the top and the
-      // rest of the canvas stayed blank white.
-      const grid = Math.min(16, Math.max(5, Math.ceil(Math.sqrt(n / 0.47))));
+      // the heart (the heart covers ~47% of the canvas). Aspect-aware:
+      // rows = cols / aspect, so a tile is square in pixels on any size.
+      // The old square grid (cols == rows in fractions) made tiles tall
+      // and thin on Poster A4 / Story 9:16, and the heart sat in the
+      // top half with blank white below it.
+      const cols = Math.min(16, Math.max(5, Math.ceil(Math.sqrt((n / 0.47) * aspect))));
+      const rows = Math.max(5, Math.round(cols / aspect));
       const cells: { cx: number; cy: number }[] = [];
-      for (let r = 0; r < grid; r++) {
-        for (let c = 0; c < grid; c++) {
-          const nx = (c + 0.5) / grid;
-          const ny = (r + 0.5) / grid;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const nx = (c + 0.5) / cols;
+          const ny = (r + 0.5) / rows;
           if (heartInside(nx, ny)) cells.push({ cx: c, cy: r });
         }
       }
       if (cells.length === 0) return gridTiles(n, 4, aspect);
       return Array.from({ length: n }, (_, i) => {
-        const cell = cells[Math.floor((i * cells.length) / n) % cells.length];
+        // Spread across the FIRST to the LAST heart cell, so the bottom
+        // point of the heart is always used — the old i*cells/n sampling
+        // could skip the final (bottom-point) cells entirely.
+        const cell = cells[n === 1 ? 0 : Math.floor((i * (cells.length - 1)) / (n - 1))];
         return {
-          x: cell.cx / grid,
-          y: cell.cy / grid,
-          w: 1 / grid,
-          h: 1 / grid,
+          x: cell.cx / cols,
+          y: cell.cy / rows,
+          w: 1 / cols,
+          h: 1 / rows,
           rot: 0,
         };
       });
     }
     case "year-recap": {
-      return gridTiles(n, 4, aspect);
+      const cols = Math.max(2, Math.round(Math.sqrt(n * aspect)));
+      return gridTiles(n, cols, aspect);
     }
     default:
       return gridTiles(n, 3, aspect);

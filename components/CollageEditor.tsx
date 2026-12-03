@@ -291,6 +291,27 @@ export default function CollageEditor({
         }
         ctx.restore();
       });
+      // Heart boundary: a pink outline around the heart shape, so the
+      // shape reads as a heart in the downloaded PNG too, not just a
+      // pile of photos that happens to be heart-ish.
+      if (layoutId === "heart") {
+        ctx.save();
+        ctx.strokeStyle = "#ff2e88";
+        ctx.lineWidth = Math.max(6, W * 0.012);
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(W * 0.5, H * 0.9);
+        ctx.bezierCurveTo(W * 0.22, H * 0.68, W * 0.08, H * 0.5, W * 0.08, H * 0.33);
+        ctx.bezierCurveTo(W * 0.08, H * 0.19, W * 0.2, H * 0.1, W * 0.3, H * 0.1);
+        ctx.bezierCurveTo(W * 0.39, H * 0.1, W * 0.46, H * 0.16, W * 0.5, H * 0.25);
+        ctx.bezierCurveTo(W * 0.54, H * 0.16, W * 0.61, H * 0.1, W * 0.7, H * 0.1);
+        ctx.bezierCurveTo(W * 0.8, H * 0.1, W * 0.92, H * 0.19, W * 0.92, H * 0.33);
+        ctx.bezierCurveTo(W * 0.92, H * 0.5, W * 0.78, H * 0.68, W * 0.5, H * 0.9);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // Free-export watermark (spec: free exports carry a small brand mark).
       ctx.save();
       ctx.font = `700 ${Math.round(W * 0.022)}px Arial, sans-serif`;
@@ -463,17 +484,23 @@ export default function CollageEditor({
         <>
           {/* Controls */}
           <div className="mt-5 flex flex-wrap items-center gap-2">
-            <label className="text-sm font-bold" htmlFor="size-select">Size</label>
-            <select
-              id="size-select"
-              value={sizeId}
-              onChange={(e) => setSizeId(e.target.value)}
-              className="h-10 w-full rounded-full border border-zinc-300 bg-transparent px-3 text-sm font-semibold dark:border-zinc-700 sm:w-auto"
-            >
+            <span className="text-sm font-bold">Size</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Collage size">
               {SIZES.map((s) => (
-                <option key={s.id} value={s.id}>{s.name}</option>
+                <button
+                  key={s.id}
+                  onClick={() => setSizeId(s.id)}
+                  aria-pressed={sizeId === s.id}
+                  className={`h-10 rounded-full border px-4 text-sm font-bold ${
+                    sizeId === s.id
+                      ? "dumpday-gradient border-transparent text-white"
+                      : "border-zinc-300 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                  }`}
+                >
+                  {s.name}
+                </button>
               ))}
-            </select>
+            </div>
             <button onClick={shuffle} className="h-10 rounded-full bg-zinc-900 px-5 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
               🔀 Shuffle
             </button>
@@ -575,6 +602,23 @@ export default function CollageEditor({
                     </div>
                   );
                 })}
+              {layoutId === "heart" && (
+                <svg
+                  viewBox="0 0 100 100"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none absolute inset-0 z-20 h-full w-full"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M50 90 C22 68 8 50 8 33 C8 19 20 10 30 10 C39 10 46 16 50 25 C54 16 61 10 70 10 C80 10 92 19 92 33 C92 50 78 68 50 90 Z"
+                    fill="none"
+                    stroke="#ff2e88"
+                    strokeWidth="1.6"
+                    strokeLinejoin="round"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </svg>
+              )}
               {overFree && (
                 <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
                   <span className=" -rotate-12 text-3xl font-black text-white/60 drop-shadow-[0_2px_6px_rgba(0,0,0,0.6)] sm:text-5xl">
