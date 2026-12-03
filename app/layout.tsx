@@ -79,6 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <nav className="mt-1 flex flex-wrap gap-4 text-sm font-semibold">
                   <a href="https://github.com/Shreyans-704/dumpday" target="_blank" rel="noopener noreferrer" className="hover:text-fuchsia-600">GitHub</a>
                   <a href="https://www.instagram.com/dumpday.app/" target="_blank" rel="noopener noreferrer" className="hover:text-fuchsia-600">Instagram</a>
+                  <a href="https://x.com/Dumpdayapp" target="_blank" rel="noopener noreferrer" className="hover:text-fuchsia-600">X</a>
                 </nav>
               </div>
             </div>
