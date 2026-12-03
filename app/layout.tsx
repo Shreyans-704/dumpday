@@ -65,14 +65,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <p className="font-black">DumpDay</p>
               <p className="text-sm text-zinc-500">© 2026 DumpDay. Your photos never leave your device.</p>
             </div>
-            <nav className="flex flex-wrap gap-4 text-sm font-semibold">
-              <a href="/about" className="hover:text-fuchsia-600">About</a>
-              <a href="/contact" className="hover:text-fuchsia-600">Contact</a>
-              <a href="/pricing" className="hover:text-fuchsia-600">Pricing</a>
-              <a href="/terms" className="hover:text-fuchsia-600">Terms</a>
-              <a href="/privacy" className="hover:text-fuchsia-600">Privacy</a>
-              <a href="/refunds" className="hover:text-fuchsia-600">Refunds</a>
-            </nav>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
+              <nav className="flex flex-wrap gap-4 text-sm font-semibold">
+                <a href="/about" className="hover:text-fuchsia-600">About</a>
+                <a href="/contact" className="hover:text-fuchsia-600">Contact</a>
+                <a href="/pricing" className="hover:text-fuchsia-600">Pricing</a>
+                <a href="/terms" className="hover:text-fuchsia-600">Terms</a>
+                <a href="/privacy" className="hover:text-fuchsia-600">Privacy</a>
+                <a href="/refunds" className="hover:text-fuchsia-600">Refunds</a>
+              </nav>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Social</p>
+                <nav className="mt-1 flex flex-wrap gap-4 text-sm font-semibold">
+                  <a href="https://github.com/Shreyans-704/dumpday" target="_blank" rel="noopener noreferrer" className="hover:text-fuchsia-600">GitHub</a>
+                  <a href="https://www.instagram.com/dumpday.app/" target="_blank" rel="noopener noreferrer" className="hover:text-fuchsia-600">Instagram</a>
+                </nav>
+              </div>
+            </div>
           </div>
         </footer>
       </body>
