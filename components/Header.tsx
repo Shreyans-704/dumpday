@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 export default function Header() {
   const [dark, setDark] = useState(false);
@@ -29,6 +30,7 @@ export default function Header() {
         </a>
         <nav className="hidden items-center gap-6 text-sm font-semibold md:flex">
           <a href="/#editor" className="hover:text-fuchsia-600">Make a collage</a>
+          <Link href="/wrap-2026" className="hover:text-fuchsia-600">2026 Wrap</Link>
           <a href="/#layouts" className="hover:text-fuchsia-600">Layouts</a>
           <a href="/#examples" className="hover:text-fuchsia-600">Examples</a>
           <a href="/portfolio" className="hover:text-fuchsia-600">Portfolio</a>
@@ -43,7 +45,10 @@ export default function Header() {
           >
             {dark ? "☀️" : "🌙"}
           </button>
-          <a href="/#editor" className="dumpday-gradient hidden rounded-full px-5 py-2.5 text-sm font-bold text-white sm:block">
+          <Link href="/wrap-2026" className="dumpday-gradient rounded-full px-4 py-2.5 text-sm font-bold text-white sm:px-5">
+            2026 Wrap
+          </Link>
+          <a href="/#editor" className="hidden rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-bold dark:border-zinc-700 lg:block">
             Make my collage
           </a>
         </div>
