@@ -1,17 +1,24 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Outfit } from "next/font/google";
 import "./globals.css";
 import Header from "../components/Header";
 import ScrollFX from "../components/ScrollFX";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Site-wide fonts, matched to the 2026 Wrap preview Space style:
+// Caveat for handwritten accents, Outfit for everything else. The CSS
+// variables are also read by the 2026 Wrap canvas export.
+const caveat = Caveat({
   subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-caveat",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const outfit = Outfit({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-outfit",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -79,31 +86,31 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${caveat.variable} ${outfit.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <ScrollFX />
         <Header />
         <main className="flex-1">{children}</main>
-        <footer className="border-t border-zinc-200 dark:border-zinc-800">
+        <footer className="border-t-[1.5px] border-[#e7dcf7] bg-white/60 dark:border-[#3d2760] dark:bg-[#241638]/60">
           <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="font-black">DumpDay</p>
-              <p className="text-sm text-zinc-500">© 2026 DumpDay. Your photos never leave your device.</p>
+              <p className="font-display text-3xl font-bold leading-none">DumpDay <span className="dumpday-gradient-text">✦</span></p>
+              <p className="text-sm text-[#6f5f84] dark:text-[#c3b2dd]">© 2026 DumpDay. Your photos never leave your device.</p>
             </div>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8">
               <nav className="flex flex-wrap gap-4 text-sm font-semibold">
-                <a href="/about" className="hover:text-fuchsia-600">About</a>
-                <a href="/contact" className="hover:text-fuchsia-600">Contact</a>
-                <a href="/pricing" className="hover:text-fuchsia-600">Pricing</a>
-                <a href="/terms" className="hover:text-fuchsia-600">Terms</a>
-                <a href="/privacy" className="hover:text-fuchsia-600">Privacy</a>
-                <a href="/refunds" className="hover:text-fuchsia-600">Refunds</a>
+                <a href="/about" className="hover:text-[#c81e63] dark:hover:text-[#ff8fb5]">About</a>
+                <a href="/contact" className="hover:text-[#c81e63] dark:hover:text-[#ff8fb5]">Contact</a>
+                <a href="/pricing" className="hover:text-[#c81e63] dark:hover:text-[#ff8fb5]">Pricing</a>
+                <a href="/terms" className="hover:text-[#c81e63] dark:hover:text-[#ff8fb5]">Terms</a>
+                <a href="/privacy" className="hover:text-[#c81e63] dark:hover:text-[#ff8fb5]">Privacy</a>
+                <a href="/refunds" className="hover:text-[#c81e63] dark:hover:text-[#ff8fb5]">Refunds</a>
               </nav>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">Social</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#6f5f84] dark:text-[#c3b2dd]">Social</p>
                 <nav className="mt-1 flex flex-wrap gap-4 text-sm font-semibold">
-                  <a href="https://www.instagram.com/dumpday.app/" target="_blank" rel="noopener noreferrer" className="hover:text-fuchsia-600">Instagram</a>
-                  <a href="https://x.com/Dumpdayapp" target="_blank" rel="noopener noreferrer" className="hover:text-fuchsia-600">X</a>
+                  <a href="https://www.instagram.com/dumpday.app/" target="_blank" rel="noopener noreferrer" className="hover:text-[#c81e63] dark:hover:text-[#ff8fb5]">Instagram</a>
+                  <a href="https://x.com/Dumpdayapp" target="_blank" rel="noopener noreferrer" className="hover:text-[#c81e63] dark:hover:text-[#ff8fb5]">X</a>
                 </nav>
               </div>
             </div>

@@ -17,14 +17,16 @@ export const metadata: Metadata = {
 
 export default function Contact() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="text-4xl font-black tracking-tight">Contact us</h1>
-      <p className="mt-4 leading-relaxed text-zinc-700 dark:text-zinc-300">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      <div className="card rounded-[2rem] px-6 py-10 sm:px-10">
+      <h1 className="text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">Contact <span className="font-display dumpday-gradient-text text-[1.25em] font-bold">us</span></h1>
+      <p className="mt-4 leading-relaxed text-[#4a3862] dark:text-[#e6dbf7]">
         Questions, template requests, bugs or ideas? Use the feedback form on the home page, or
         email us.
       </p>
-      <p className="mt-4 text-lg font-bold">hello@dumpday.app</p>
-      <p className="mt-2 text-zinc-500">We reply within a few days. DumpDay is a side project run from India.</p>
+      <p className="font-display dumpday-gradient-text mt-4 inline-block text-3xl font-bold">hello@dumpday.app</p>
+      <p className="mt-2 text-[#6f5f84] dark:text-[#c3b2dd]">We reply within a few days. DumpDay is a side project run from India.</p>
+      </div>
     </div>
   );
 }

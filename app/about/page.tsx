@@ -18,22 +18,24 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="text-4xl font-black tracking-tight">About DumpDay</h1>
-      <p className="mt-4 leading-relaxed text-zinc-700 dark:text-zinc-300">
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
+      <div className="card rounded-[2rem] px-6 py-10 sm:px-10">
+      <h1 className="text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">About <span className="font-display dumpday-gradient-text text-[1.25em] font-bold">DumpDay</span></h1>
+      <p className="mt-4 leading-relaxed text-[#4a3862] dark:text-[#e6dbf7]">
         DumpDay is a browser-based collage maker for Gen Z creators, students, friend groups and
         couples aged 16 to 28 who want to turn their photo dumps into scroll-stopping collages.
       </p>
-      <p className="mt-4 leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <p className="mt-4 leading-relaxed text-[#4a3862] dark:text-[#e6dbf7]">
         It started from a simple frustration: whenever we wanted a collage of our photos, the
         options were boring grids, low photo limits, or an app install. A birthday dump, a trip,
         or a month-end dump is 30 to 100 photos, not 4. DumpDay lets you upload your dump, pick a
         vibe, and get a beautiful, share-ready collage in under 30 seconds — straight from the
         browser, with no signup.
       </p>
-      <p className="mt-4 leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <p className="mt-4 leading-relaxed text-[#4a3862] dark:text-[#e6dbf7]">
         Your photos never leave your device. Collages are made client-side in your browser.
       </p>
+      </div>
     </div>
   );
 }

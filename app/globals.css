@@ -2,21 +2,38 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ---- DumpDay design system ----
+   Matched to the 2026 Wrap preview Space style Shreyans approved:
+   Caveat handwritten accents + Outfit body, lilac dotted background,
+   plum ink, pink→violet→orange gradient, white rounded cards,
+   rotated sticker / fact pills, pastel tints. */
 :root {
-  --background: #fffaf5;
-  --foreground: #1c1020;
+  --background: #f6f1ff;
+  --foreground: #241233;
+  --surface: #ffffff;
+  --border: #e7dcf7;
+  --muted: #6f5f84;
+  --dot: rgba(124, 58, 237, 0.13);
+  --gradient: linear-gradient(100deg, #ff4d8d, #7c3aed 55%, #ff7a1a);
 }
 
 .dark {
-  --background: #14091a;
-  --foreground: #fdf6ff;
+  --background: #170d26;
+  --foreground: #f7f0ff;
+  --surface: #241638;
+  --border: #3d2760;
+  --muted: #c3b2dd;
+  --dot: rgba(255, 255, 255, 0.09);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-surface: var(--surface);
+  --color-line: var(--border);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-outfit);
+  --font-display: var(--font-caveat);
 }
 
 html {
@@ -26,6 +43,75 @@ html {
 html,
 body {
   overflow-x: clip;
+}
+
+body {
+  background-color: var(--background);
+  background-image: radial-gradient(var(--dot) 1.4px, transparent 1.5px);
+  background-size: 22px 22px;
+  color: var(--foreground);
+  font-family: var(--font-outfit), system-ui, sans-serif;
+}
+
+/* Handwritten display accent (headings, stickers, sign-offs) */
+.font-display {
+  font-family: var(--font-caveat), cursive;
+}
+
+/* DumpDay brand gradient — same stops as the 2026 Wrap Space */
+.dumpday-gradient {
+  background: var(--gradient);
+}
+
+.dumpday-gradient-text {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Rotated gradient sticker pill, e.g. "DumpDay ✦ 2026 Wrap" */
+.sticker {
+  display: inline-block;
+  transform: rotate(-2deg);
+  border-radius: 999px;
+  background: var(--gradient);
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(255, 77, 141, 0.35);
+}
+
+/* White fact pill with a hairline lilac border (slight rotation inline) */
+.fact-pill {
+  display: inline-block;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  padding: 7px 13px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* White rounded card on the lilac dotted ground */
+.card {
+  border-radius: 24px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 14px 34px rgba(84, 38, 145, 0.1);
+}
+
+.dark .card {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+}
+
+/* Hero / CTA: darkened gradient so white text stays readable */
+.hero-gradient {
+  background:
+    linear-gradient(180deg, rgba(23, 13, 38, 0.5) 0%, rgba(23, 13, 38, 0.22) 45%, rgba(23, 13, 38, 0.5) 100%),
+    linear-gradient(100deg, #ff4d8d, #7c3aed 55%, #ff7a1a);
 }
 
 /* ---- Scroll reveals (fail-safe) ----
@@ -109,29 +195,4 @@ html.reveal-on .reveal.is-visible {
   .parallax {
     transform: none !important;
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
-}
-
-/* DumpDay brand gradient */
-.dumpday-gradient {
-  background: linear-gradient(120deg, #ff2e88 0%, #a855f7 48%, #ff7a18 100%);
-}
-
-.dumpday-gradient-text {
-  background: linear-gradient(120deg, #ff2e88, #a855f7, #ff7a18);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Hero: darkened gradient so white text stays readable (Wix contrast fix) */
-.hero-gradient {
-  background:
-    linear-gradient(180deg, rgba(20, 4, 28, 0.55) 0%, rgba(20, 4, 28, 0.25) 45%, rgba(20, 4, 28, 0.55) 100%),
-    linear-gradient(120deg, #ff2e88 0%, #a855f7 48%, #ff7a18 100%);
 }

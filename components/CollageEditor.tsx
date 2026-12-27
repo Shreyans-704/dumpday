@@ -18,8 +18,8 @@ const WATERMARK_LIMIT = 20;
 const MAX_PHOTOS = 100;
 
 const SAMPLE_GRADIENTS: [string, string][] = [
-  ["#ff2e88", "#ff7a18"],
-  ["#a855f7", "#6366f1"],
+  ["#ff4d8d", "#ff7a1a"],
+  ["#7c3aed", "#6366f1"],
   ["#06b6d4", "#22c55e"],
   ["#f59e0b", "#ef4444"],
   ["#ec4899", "#8b5cf6"],
@@ -27,7 +27,7 @@ const SAMPLE_GRADIENTS: [string, string][] = [
   ["#f97316", "#eab308"],
   ["#8b5cf6", "#ec4899"],
   ["#22c55e", "#84cc16"],
-  ["#3b82f6", "#a855f7"],
+  ["#3b82f6", "#7c3aed"],
   ["#ef4444", "#f97316"],
   ["#6366f1", "#06b6d4"],
 ];
@@ -207,9 +207,9 @@ export default function CollageEditor({
       // Background + layout chrome.
       if (chrome.kind === "sticker") {
         const g = ctx.createLinearGradient(0, 0, W, H);
-        g.addColorStop(0, "#ff2e88");
-        g.addColorStop(0.5, "#a855f7");
-        g.addColorStop(1, "#ff7a18");
+        g.addColorStop(0, "#ff4d8d");
+        g.addColorStop(0.5, "#7c3aed");
+        g.addColorStop(1, "#ff7a1a");
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, W, H);
       } else {
@@ -300,7 +300,7 @@ export default function CollageEditor({
       // pile of photos that happens to be heart-ish.
       if (layoutId === "heart") {
         ctx.save();
-        ctx.strokeStyle = "#ff2e88";
+        ctx.strokeStyle = "#ff4d8d";
         ctx.lineWidth = Math.max(6, W * 0.012);
         ctx.lineJoin = "round";
         ctx.beginPath();
@@ -410,7 +410,7 @@ export default function CollageEditor({
   const filmHoles = isFilm ? Math.max(8, Math.round(28 * size.ratio)) : 0;
 
   return (
-    <div className="rounded-3xl border border-zinc-200 bg-white p-4 shadow-sm sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
+    <div className="card rounded-[2rem] p-4 sm:p-6">
       {/* Upload */}
       <div
         onDragOver={(e) => e.preventDefault()}
@@ -418,17 +418,17 @@ export default function CollageEditor({
           e.preventDefault();
           void addFiles(e.dataTransfer.files);
         }}
-        className="rounded-2xl border-2 border-dashed border-fuchsia-400/70 bg-fuchsia-50/60 p-6 text-center dark:bg-fuchsia-950/30"
+        className="rounded-[1.6rem] border-2 border-dashed border-[#ff4d8d]/60 bg-[#fff0f5]/80 p-6 text-center dark:bg-[#3a1430]/50"
       >
-        <p className="text-lg font-black">Drop your photos here</p>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p className="text-lg font-extrabold">Drop your <span className="font-display dumpday-gradient-text text-[1.35em] font-bold">photos</span> here</p>
+        <p className="mt-1 text-sm text-[#6f5f84] dark:text-[#c3b2dd]">
           4 to {MAX_PHOTOS} photos. Free up to {FREE_LIMIT}, Pro up to {MAX_PHOTOS}. They never leave your device.
         </p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <button onClick={() => fileRef.current?.click()} className="dumpday-gradient h-11 rounded-full px-6 text-sm font-bold text-white">
+          <button onClick={() => fileRef.current?.click()} className="dumpday-gradient h-11 rounded-full px-6 text-sm font-extrabold text-white shadow-[0_6px_16px_rgba(255,77,141,0.35)] transition hover:opacity-90">
             Choose photos
           </button>
-          <button onClick={addSamples} className="h-11 rounded-full border border-zinc-300 px-6 text-sm font-bold dark:border-zinc-700">
+          <button onClick={addSamples} className="h-11 rounded-full border-[1.5px] border-[#e7dcf7] bg-white px-6 text-sm font-extrabold transition hover:border-[#ff4d8d] dark:border-[#3d2760] dark:bg-[#241638]">
             Try 12 sample photos
           </button>
         </div>
@@ -446,7 +446,7 @@ export default function CollageEditor({
         {photos.length > 0 && (
           <p className="mt-3 text-sm font-semibold">
             {photos.length} photo{photos.length === 1 ? "" : "s"} added
-            {overFree && <span className="text-fuchsia-600"> — Pro unlocks all {MAX_PHOTOS} (free covers {FREE_LIMIT})</span>}
+            {overFree && <span className="text-[#c81e63] dark:text-[#ff8fb5]"> — Pro unlocks all {MAX_PHOTOS} (free covers {FREE_LIMIT})</span>}
           </p>
         )}
       </div>
@@ -459,15 +459,15 @@ export default function CollageEditor({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-bold">
               Your photos ({photos.length})
-              {overWatermark && <span className="text-fuchsia-600"> — over {WATERMARK_LIMIT}, export gets a big DumpDay watermark</span>}
+              {overWatermark && <span className="text-[#c81e63] dark:text-[#ff8fb5]"> — over {WATERMARK_LIMIT}, export gets a big DumpDay watermark</span>}
             </p>
-            <button onClick={() => setPhotos([])} className="text-xs font-bold text-zinc-500 underline">
+            <button onClick={() => setPhotos([])} className="text-xs font-bold text-[#6f5f84] dark:text-[#c3b2dd] underline">
               Clear all
             </button>
           </div>
           <div className="mt-2 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10">
             {photos.map((p, i) => (
-              <div key={p.id} className="relative aspect-square overflow-hidden rounded-lg ring-1 ring-zinc-200 dark:ring-zinc-700">
+              <div key={p.id} className="relative aspect-square overflow-hidden rounded-lg ring-1 ring-[#e7dcf7] dark:ring-[#3d2760]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.src} alt={p.name} className="h-full w-full object-cover" />
                 <span className="absolute left-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-[10px] font-bold text-white">
@@ -500,22 +500,22 @@ export default function CollageEditor({
                   className={`h-10 rounded-full border px-4 text-sm font-bold ${
                     sizeId === s.id
                       ? "dumpday-gradient border-transparent text-white"
-                      : "border-zinc-300 bg-white text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+                      : "border-[#e7dcf7] bg-white text-[#241233] dark:border-[#3d2760] dark:bg-[#241638] dark:text-white"
                   }`}
                 >
                   {s.name}
                 </button>
               ))}
             </div>
-            <button onClick={shuffle} className="h-10 rounded-full bg-zinc-900 px-5 text-sm font-bold text-white dark:bg-white dark:text-zinc-900">
+            <button onClick={shuffle} className="h-10 rounded-full bg-[#241233] px-5 text-sm font-bold text-white dark:bg-white dark:text-[#241233]">
               🔀 Shuffle
             </button>
-            <button onClick={() => setPhotos([])} className="h-10 rounded-full border border-zinc-300 px-5 text-sm font-bold dark:border-zinc-700">
+            <button onClick={() => setPhotos([])} className="h-10 rounded-full border-[1.5px] border-[#e7dcf7] bg-white px-5 text-sm font-extrabold transition hover:border-[#ff4d8d] dark:border-[#3d2760] dark:bg-[#241638]">
               Clear all
             </button>
-            <span className="ml-auto text-xs text-zinc-500">Drag a photo onto another to swap them.</span>
+            <span className="ml-auto text-xs text-[#6f5f84] dark:text-[#c3b2dd]">Drag a photo onto another to swap them.</span>
           </div>
-          <p className="mt-2 text-xs text-zinc-500">
+          <p className="mt-2 text-xs text-[#6f5f84] dark:text-[#c3b2dd]">
             Pick a size for where you will post it: Story / Reel 9:16 for Instagram Reels and Stories, Post 4:5 or 1:1 for the Instagram and Facebook feed, Landscape 16:9 for Facebook and YouTube.
           </p>
 
@@ -528,7 +528,7 @@ export default function CollageEditor({
                 className={`rounded-full border px-3 py-1.5 text-xs font-bold ${
                   layoutId === l.id
                     ? "dumpday-gradient border-transparent text-white"
-                    : "border-zinc-300 dark:border-zinc-700"
+                    : "border-[#e7dcf7] bg-white transition hover:border-[#ff4d8d] dark:border-[#3d2760] dark:bg-[#241638]"
                 }`}
               >
                 {l.name}
@@ -545,7 +545,7 @@ export default function CollageEditor({
                 aspectRatio: size.ratio,
                 maxWidth: size.ratio >= 1 ? 640 : 420,
                 background: isSticker
-                  ? "linear-gradient(135deg,#ff2e88,#a855f7 50%,#ff7a18)"
+                  ? "linear-gradient(135deg,#ff4d8d,#7c3aed 50%,#ff7a1a)"
                   : isFilm
                     ? "#0a0a0a"
                     : "#ffffff",
@@ -555,10 +555,10 @@ export default function CollageEditor({
               {isMagazine && (
                 <>
                   <div
-                    className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-center border-y-2 border-zinc-900 bg-white"
+                    className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-center border-y-2 border-[#241233] bg-white"
                     style={{ height: "10%" }}
                   >
-                    <span className="font-serif text-2xl font-black tracking-tight text-zinc-900 sm:text-4xl">
+                    <span className="font-serif text-2xl font-black tracking-tight text-[#241233] sm:text-4xl">
                       DumpDay
                     </span>
                   </div>
@@ -566,7 +566,7 @@ export default function CollageEditor({
                     className="pointer-events-none absolute inset-x-0 z-10 flex items-center justify-center bg-white px-2 text-center"
                     style={{ top: "56%", height: "9%" }}
                   >
-                    <span className="text-sm font-extrabold text-zinc-900 sm:text-xl">
+                    <span className="text-sm font-extrabold text-[#241233] sm:text-xl">
                       100 photos. One collage.
                     </span>
                   </div>
@@ -618,7 +618,7 @@ export default function CollageEditor({
                   <path
                     d="M50 90 C22 68 8 50 8 33 C8 19 20 10 30 10 C39 10 46 16 50 25 C54 16 61 10 70 10 C80 10 92 19 92 33 C92 50 78 68 50 90 Z"
                     fill="none"
-                    stroke="#ff2e88"
+                    stroke="#ff4d8d"
                     strokeWidth="1.6"
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"
@@ -660,7 +660,7 @@ export default function CollageEditor({
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={photo.src} alt={photo.name} className="h-full w-full object-cover" draggable={false} />
                     {isSticker && i % 3 === 0 && (
-                      <span className="absolute left-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-yellow-300 text-xs text-zinc-900 shadow">
+                      <span className="absolute left-1 top-1 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-yellow-300 text-xs text-[#241233] shadow">
                         ★
                       </span>
                     )}
@@ -685,28 +685,28 @@ export default function CollageEditor({
             <button
               onClick={() => void exportCollage("png")}
               disabled={exporting}
-              className="dumpday-gradient h-12 rounded-full px-7 text-sm font-bold text-white disabled:opacity-50"
+              className="dumpday-gradient h-12 rounded-full px-7 text-sm font-extrabold text-white shadow-[0_6px_16px_rgba(255,77,141,0.35)] transition hover:opacity-90 disabled:opacity-50"
             >
               {exporting ? "Exporting…" : "Download PNG (HD)"}
             </button>
             <button
               onClick={() => void exportCollage("jpeg")}
               disabled={exporting}
-              className="h-12 rounded-full border border-zinc-300 px-7 text-sm font-bold dark:border-zinc-700"
+              className="h-12 rounded-full border-[1.5px] border-[#e7dcf7] bg-white px-7 text-sm font-extrabold transition hover:border-[#ff4d8d] dark:border-[#3d2760] dark:bg-[#241638]"
             >
               Download JPG
             </button>
             <button
               onClick={() => void shareCollage()}
               disabled={exporting}
-              className="h-12 rounded-full border border-zinc-300 px-7 text-sm font-bold dark:border-zinc-700 disabled:opacity-50"
+              className="h-12 rounded-full border-[1.5px] border-[#e7dcf7] bg-white px-7 text-sm font-extrabold transition hover:border-[#ff4d8d] dark:border-[#3d2760] dark:bg-[#241638] disabled:opacity-50"
             >
               Share to Instagram / Facebook
             </button>
           </div>
-          {notice && <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">{notice}</p>}
+          {notice && <p className="mt-3 text-sm font-medium text-[#6f5f84] dark:text-[#c3b2dd]">{notice}</p>}
           {overWatermark && (
-            <p className="mt-3 rounded-2xl bg-fuchsia-50 p-3 text-sm font-semibold text-fuchsia-800 dark:bg-fuchsia-950/50 dark:text-fuchsia-200">
+            <p className="mt-3 rounded-2xl bg-[#fff0f5] p-3 text-sm font-semibold text-[#8f1448] dark:bg-[#3a1430]/60 dark:text-[#ffb3cd]">
               You have {photos.length} photos — free covers {FREE_LIMIT}, and exports over {WATERMARK_LIMIT} get a big watermark. Pro (Rs 99/month or Rs 499/year, UPI) unlocks all {MAX_PHOTOS} and removes the watermark.
             </p>
           )}

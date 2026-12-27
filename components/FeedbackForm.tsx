@@ -56,9 +56,9 @@ export default function FeedbackForm() {
 
   if (done) {
     return (
-      <div className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <p className="text-lg font-bold">Thanks, {name.trim().split(" ")[0]}.</p>
-        <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+      <div className="card rounded-[2rem] p-6">
+        <p className="font-display text-3xl font-bold">Thanks, {name.trim().split(" ")[0]}.</p>
+        <p className="mt-1 text-[#6f5f84] dark:text-[#c3b2dd]">
           Your {type.toLowerCase()} has been sent. We read every one.
         </p>
       </div>
@@ -66,16 +66,16 @@ export default function FeedbackForm() {
   }
 
   const inputCls =
-    "h-12 w-full rounded-2xl border border-zinc-300 bg-white px-4 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-fuchsia-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white";
+    "h-12 w-full rounded-2xl border-[1.5px] border-[#e7dcf7] bg-white shadow-[0_14px_34px_rgba(84,38,145,0.10)] px-4 text-sm text-[#241233] outline-none placeholder:text-[#9a88b5] focus:border-[#ff4d8d] dark:border-[#3d2760] dark:bg-[#241638] dark:text-white";
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-3xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900">
+    <form onSubmit={submit} noValidate className="card rounded-[2rem] p-6">
       <div className="grid gap-4 sm:grid-cols-2">
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name *" aria-label="Your name" className={inputCls} />
         <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email address *" aria-label="Email address" className={inputCls} />
       </div>
       <fieldset className="mt-4">
-        <legend className="mb-2 text-sm font-bold">Feedback type</legend>
+        <legend className="font-display mb-2 text-2xl font-bold">Feedback type</legend>
         <div className="flex flex-wrap gap-2">
           {TYPES.map((t) => (
             <label
@@ -83,7 +83,7 @@ export default function FeedbackForm() {
               className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold ${
                 type === t
                   ? "dumpday-gradient border-transparent text-white"
-                  : "border-zinc-300 dark:border-zinc-700"
+                  : "border-[#e7dcf7] bg-white transition hover:border-[#ff4d8d] dark:border-[#3d2760] dark:bg-[#241638]"
               }`}
             >
               <input type="radio" name="feedback-type" value={t} checked={type === t} onChange={() => setType(t)} className="sr-only" />
@@ -98,13 +98,13 @@ export default function FeedbackForm() {
         placeholder="What should we build, fix, or add? *"
         aria-label="Your message"
         rows={4}
-        className="mt-4 w-full rounded-2xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 outline-none placeholder:text-zinc-400 focus:border-fuchsia-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white"
+        className="mt-4 w-full rounded-2xl border-[1.5px] border-[#e7dcf7] bg-white shadow-[0_14px_34px_rgba(84,38,145,0.10)] px-4 py-3 text-sm text-[#241233] outline-none placeholder:text-[#9a88b5] focus:border-[#ff4d8d] dark:border-[#3d2760] dark:bg-[#241638] dark:text-white"
       />
       {error && <p className="mt-3 text-sm font-medium text-red-500">{error}</p>}
-      <button type="submit" className="dumpday-gradient mt-4 h-12 w-full rounded-full text-sm font-bold text-white transition hover:opacity-90 sm:w-auto sm:px-8">
+      <button type="submit" className="dumpday-gradient mt-4 h-12 w-full rounded-full text-sm font-extrabold text-white shadow-[0_6px_16px_rgba(255,77,141,0.35)] transition hover:opacity-90 sm:w-auto sm:px-8">
         Send feedback
       </button>
-      <p className="mt-2 text-xs text-zinc-500">No login needed. Your feedback goes straight to the DumpDay team.</p>
+      <p className="mt-2 text-xs text-[#6f5f84] dark:text-[#c3b2dd]">No login needed. Your feedback goes straight to the DumpDay team.</p>
     </form>
   );
 }

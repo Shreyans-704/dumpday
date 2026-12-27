@@ -1,24 +1,7 @@
 import type { Metadata } from "next";
-import { Caveat, Outfit } from "next/font/google";
 import YearWrap2026 from "../../components/YearWrap2026";
 
-// Same fonts as the preview Space Shreyans tested: Caveat for the
-// handwritten accents, Outfit for everything else. The CSS variables are
-// read by the canvas export so the downloaded PNG uses the same fonts.
-const caveat = Caveat({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-caveat",
-  display: "swap",
-});
-
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
+// Caveat/Outfit load once in the root layout (site-wide design system).
 export const metadata: Metadata = {
   title: "2026 Wrap — 4 Seasonal Photo Collages | DumpDay",
   description:
@@ -38,7 +21,7 @@ const FACTS = [
 export default function Wrap2026Page() {
   return (
     <div
-      className={`${caveat.variable} ${outfit.variable} bg-[#f6f1ff] bg-[radial-gradient(rgba(124,58,237,0.13)_1.4px,transparent_1.5px)] [background-size:22px_22px] text-[#241233] dark:bg-[#170d26] dark:bg-[radial-gradient(rgba(255,255,255,0.09)_1.4px,transparent_1.5px)] dark:text-[#f7f0ff]`}
+      className="bg-[#f6f1ff] bg-[radial-gradient(rgba(124,58,237,0.13)_1.4px,transparent_1.5px)] [background-size:22px_22px] text-[#241233] dark:bg-[#170d26] dark:bg-[radial-gradient(rgba(255,255,255,0.09)_1.4px,transparent_1.5px)] dark:text-[#f7f0ff]"
       style={{ fontFamily: "var(--font-outfit), system-ui, sans-serif" }}
     >
       <section className="mx-auto max-w-[1240px] px-4 pb-14 pt-5">

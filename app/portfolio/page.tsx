@@ -62,9 +62,9 @@ export default function PortfolioPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-14">
       <Reveal>
-        <p className="text-sm font-black tracking-widest text-fuchsia-600">PORTFOLIO</p>
-        <h1 className="mt-1 text-4xl font-black tracking-tight sm:text-5xl">Made with DumpDay</h1>
-        <p className="mt-3 max-w-2xl text-zinc-600 dark:text-zinc-400">
+        <p className="font-display text-2xl font-bold text-[#c81e63] dark:text-[#ff8fb5]">PORTFOLIO</p>
+        <h1 className="mt-1 text-4xl font-extrabold tracking-[-0.02em] sm:text-5xl">Made with <span className="font-display dumpday-gradient-text text-[1.25em] font-bold">DumpDay</span></h1>
+        <p className="mt-3 max-w-2xl text-[#6f5f84] dark:text-[#c3b2dd]">
           Real collages for birthdays, trips, college days, couples and monthly recaps — each one
           built from a whole photo dump, not a handful of shots.
         </p>
@@ -72,7 +72,7 @@ export default function PortfolioPage() {
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {PROJECTS.map((p, i) => (
           <Reveal key={p.n} delay={(i % 3) * 90}>
-            <article className="overflow-hidden rounded-3xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
+            <article className="overflow-hidden rounded-3xl border-[1.5px] border-[#e7dcf7] bg-white shadow-[0_14px_34px_rgba(84,38,145,0.10)] dark:border-[#3d2760] dark:bg-[#241638]">
               <div className="parallax overflow-hidden" style={{ ["--par" as string]: "-0.03" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -83,9 +83,9 @@ export default function PortfolioPage() {
                 />
               </div>
               <div className="p-5">
-                <p className="text-xs font-black tracking-widest text-fuchsia-600">{p.n}</p>
+                <p className="font-display text-xl font-bold text-[#c81e63] dark:text-[#ff8fb5]">{p.n}</p>
                 <h2 className="mt-1 text-lg font-bold">{p.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{p.desc}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#6f5f84] dark:text-[#c3b2dd]">{p.desc}</p>
               </div>
             </article>
           </Reveal>
@@ -94,7 +94,7 @@ export default function PortfolioPage() {
       <Reveal className="mt-10 text-center">
         <a
           href="/#editor"
-          className="dumpday-gradient inline-block rounded-full px-8 py-3.5 text-sm font-bold text-white"
+          className="dumpday-gradient inline-block rounded-full px-8 py-3.5 text-sm font-extrabold text-white shadow-[0_6px_16px_rgba(255,77,141,0.35)] transition hover:opacity-90"
         >
           Make yours →
         </a>
