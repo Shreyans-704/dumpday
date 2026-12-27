@@ -92,10 +92,13 @@ function drawCover(
 ) {
   const iw = img.naturalWidth || img.width;
   const ih = img.naturalHeight || img.height;
+  // Source-crop to the same centered region CSS object-fit: cover shows
+  // in the preview. Drawing the scaled-up image without clipping let the
+  // overflow spill past the polaroid frame in the exported PNG.
   const scale = Math.max(w / iw, h / ih);
-  const dw = iw * scale;
-  const dh = ih * scale;
-  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  const sw = w / scale;
+  const sh = h / scale;
+  ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
 }
 
 // --- Corner motifs --------------------------------------------------------
