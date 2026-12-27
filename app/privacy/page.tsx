@@ -18,6 +18,11 @@ export default function Privacy() {
         We do not upload, store, or sell your photos.
       </p>
       <p className="mt-4 leading-relaxed text-[#4a3862] dark:text-[#e6dbf7]">
+        We use Vercel Analytics for cookieless, aggregate visitor counts (such as page
+        views) so we can see how many people visit DumpDay. It does not track you across
+        sites, and your photos still never leave your device.
+      </p>
+      <p className="mt-4 leading-relaxed text-[#4a3862] dark:text-[#e6dbf7]">
         Feedback details you enter are stored only in your browser&apos;s local
         storage in this MVP build, and are not sent to any server. When accounts and payments
         launch, this policy will be updated to explain what is collected, why, and how to delete
