@@ -5,6 +5,12 @@ import { useEffect, useRef, useState } from "react";
 interface Photo {
   src: string;
   img: HTMLImageElement;
+  // EXIF-oriented decode used for the canvas export. The preview <img>
+  // auto-orients phone photos; canvas drawImage from an <img> does not
+  // reliably do so (Safari especially), which made downloaded photos
+  // revert to their stored shape/orientation instead of matching the
+  // preview crop.
+  bitmap: ImageBitmap | null;
   name: string;
   blob: Blob;
 }
@@ -71,11 +77,23 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+async function decodeOriented(blob: Blob): Promise<ImageBitmap | null> {
+  try {
+    return await createImageBitmap(blob, { imageOrientation: "from-image" });
+  } catch {
+    try {
+      return await createImageBitmap(blob);
+    } catch {
+      return null;
+    }
+  }
+}
+
 async function blobToPhoto(blob: Blob, name: string): Promise<Photo | null> {
   const src = URL.createObjectURL(blob);
   try {
-    const img = await loadImage(src);
-    return { src, img, name, blob };
+    const [img, bitmap] = await Promise.all([loadImage(src), decodeOriented(blob)]);
+    return { src, img, bitmap, name, blob };
   } catch {
     URL.revokeObjectURL(src);
     return null;
@@ -84,14 +102,15 @@ async function blobToPhoto(blob: Blob, name: string): Promise<Photo | null> {
 
 function drawCover(
   ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
+  photo: Photo,
   x: number,
   y: number,
   w: number,
   h: number
 ) {
-  const iw = img.naturalWidth || img.width;
-  const ih = img.naturalHeight || img.height;
+  const img: CanvasImageSource = photo.bitmap ?? photo.img;
+  const iw = photo.bitmap ? photo.bitmap.width : photo.img.naturalWidth || photo.img.width;
+  const ih = photo.bitmap ? photo.bitmap.height : photo.img.naturalHeight || photo.img.height;
   // Source-crop to the same centered region CSS object-fit: cover shows
   // in the preview. Drawing the scaled-up image without clipping let the
   // overflow spill past the polaroid frame in the exported PNG.
@@ -362,7 +381,7 @@ async function renderSeason(
     ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
-    drawCover(ctx, photo.img, -s.w / 2 + 18, -s.h / 2 + 18, s.w - 36, s.h - 74);
+    drawCover(ctx, photo, -s.w / 2 + 18, -s.h / 2 + 18, s.w - 36, s.h - 74);
     ctx.restore();
   });
 
@@ -913,7 +932,7 @@ export default function YearWrap2026() {
                           ? `Replace ${name} photo ${si + 1}`
                           : `Add ${name} photo ${si + 1} of ${slots.length}`
                       }
-                      className="group absolute bg-white p-[1.7cqw] pb-[5.2cqw] shadow-[0_1.2cqw_3cqw_rgba(36,18,51,0.22)] transition hover:z-10"
+                      className="group absolute bg-white p-[1.6667cqw] pb-[5.1852cqw] shadow-[0_1.2cqw_3cqw_rgba(36,18,51,0.22)] transition hover:z-10"
                       style={{
                         left: `${(s.x / 1080) * 100}%`,
                         top: `${(s.y / 1350) * 100}%`,

@@ -7,6 +7,9 @@ interface Photo {
   id: string;
   src: string;
   img: HTMLImageElement;
+  // EXIF-oriented decode for canvas export; preview <img> auto-orients,
+  // canvas drawImage from an <img> does not reliably do so.
+  bitmap?: ImageBitmap | null;
   name: string;
 }
 
@@ -70,18 +73,21 @@ function makeSamplePhoto(i: number): Photo {
 
 function drawCover(
   ctx: CanvasRenderingContext2D,
-  img: HTMLImageElement,
+  photo: Photo,
   x: number,
   y: number,
   w: number,
   h: number
 ) {
-  const iw = img.naturalWidth || img.width;
-  const ih = img.naturalHeight || img.height;
+  const img: CanvasImageSource = photo.bitmap ?? photo.img;
+  const iw = photo.bitmap ? photo.bitmap.width : photo.img.naturalWidth || photo.img.width;
+  const ih = photo.bitmap ? photo.bitmap.height : photo.img.naturalHeight || photo.img.height;
+  // Source-crop to the centered region object-fit: cover shows in the
+  // preview; drawing scaled-up without clipping spilled past the tile.
   const scale = Math.max(w / iw, h / ih);
-  const dw = iw * scale;
-  const dh = ih * scale;
-  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  const sw = w / scale;
+  const sh = h / scale;
+  ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
 }
 
 /** Rounded-rect path (avoids relying on ctx.roundRect support). */
@@ -150,7 +156,13 @@ export default function CollageEditor({
       const src = URL.createObjectURL(file);
       try {
         const img = await loadImage(src);
-        loaded.push({ id: `${Date.now()}-${Math.random()}`, src, img, name: file.name });
+        let bitmap: ImageBitmap | null = null;
+        try {
+          bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+        } catch {
+          try { bitmap = await createImageBitmap(file); } catch { bitmap = null; }
+        }
+        loaded.push({ id: `${Date.now()}-${Math.random()}`, src, img, bitmap, name: file.name });
       } catch {
         URL.revokeObjectURL(src);
       }
@@ -268,7 +280,7 @@ export default function CollageEditor({
           ctx.shadowBlur = 18;
           ctx.fillRect(-w / 2, -h / 2, w, h);
           ctx.shadowBlur = 0;
-          drawCover(ctx, photo.img, -w / 2 + w * 0.05, -h / 2 + h * 0.05, w * 0.9, h * 0.72);
+          drawCover(ctx, photo, -w / 2 + w * 0.05, -h / 2 + h * 0.05, w * 0.9, h * 0.72);
         } else if (chrome.kind === "sticker") {
           // Thick white sticker border + star badge on every third tile.
           const bw = Math.max(5, W * 0.007);
@@ -278,7 +290,7 @@ export default function CollageEditor({
           rr(ctx, -w / 2 - bw, -h / 2 - bw, w + bw * 2, h + bw * 2, bw * 1.6);
           ctx.fill();
           ctx.shadowBlur = 0;
-          drawCover(ctx, photo.img, -w / 2, -h / 2, w, h);
+          drawCover(ctx, photo, -w / 2, -h / 2, w, h);
           if (i % 3 === 0) {
             ctx.font = `${Math.round(w * 0.2)}px Arial, sans-serif`;
             ctx.textAlign = "center";
@@ -291,7 +303,7 @@ export default function CollageEditor({
             ctx.textBaseline = "alphabetic";
           }
         } else {
-          drawCover(ctx, photo.img, -w / 2 + gap / 2, -h / 2 + gap / 2, w - gap, h - gap);
+          drawCover(ctx, photo, -w / 2 + gap / 2, -h / 2 + gap / 2, w - gap, h - gap);
         }
         ctx.restore();
       });
